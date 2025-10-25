@@ -449,13 +449,13 @@ def read_and_extract_tceq_data_to_unformatted_df(
     return df
 
 
-def pull_ref_info(ref_dir: str | Path, ref_file: str) -> resources.path:
+def pull_ref_info(ref_dir: str | Path, ref_file: str, **kwargs) -> resources.path:
     """
     Use pathlib.resources to pull reference file for for labeling raw TAMIS data
     """
     # basically, just add the relative location of the file you want to import
     with resources.path(ref_dir, ref_file) as ref_path:
-        return pl.read_csv(ref_path)
+        return pl.read_csv(ref_path, **kwargs)
 
 
 def get_clean_reference_info() -> tuple:
@@ -467,13 +467,19 @@ def get_clean_reference_info() -> tuple:
     TCEQ_unit_codes_fpath = rf"tceq_units.csv"
     TCEQ_site_info_codes_fpath = rf"tceq_site_locations.csv"
     TCEQ_duration_codes_fpath = rf"sample_durations.csv"
+    EPA_methods_code_fpath = rf"methods_all.csv"
 
     tceq_param_codes = pull_ref_info("ref_files", TCEQ_parameter_codes_fpath)
     tceq_unit_codes = pull_ref_info("ref_files", TCEQ_unit_codes_fpath)
     tceq_site_info_codes = pull_ref_info("ref_files", TCEQ_site_info_codes_fpath)
     tceq_duration_codes = pull_ref_info("ref_files", TCEQ_duration_codes_fpath)
+    
+    EPA_method_codes = pull_ref_info("ref_files", EPA_methods_code_fpath, infer_schema_length = 10000)
+    EPA_method_codes = EPA_method_codes.with_columns((pl.col("Collection Description") + " " + pl.col("Analysis Description")).alias("Analysis Method"))
+    # Take unique values - some are duplicated because the same method is used for multiple parameters 
+    EPA_method_codes = EPA_method_codes.with_columns(pl.col("Method Code").cast(str)).rename({"Method Code": "Meth Cd"}).select(pl.col("Meth Cd", "Analysis Method")).unique()
 
-    return tceq_param_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes
+    return tceq_param_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes, EPA_method_codes
 
 
 def read_tceq_to_pl_dataframe(
@@ -604,7 +610,7 @@ def read_tceq_to_pl_dataframe(
     )
 
     # Get parameter codes
-    tceq_parameter_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes = (
+    tceq_parameter_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes, EPA_methods_codes = (
         get_clean_reference_info()
     )
 
@@ -614,8 +620,9 @@ def read_tceq_to_pl_dataframe(
     df = df.join(
         tceq_site_info_codes, on="Site ID", how="inner"
     )
-    df = df.with_columns(pl.col("Dur Cd").cast(str)).join(tceq_duration_codes, on = "Dur Cd", how = "inner")
-
+    df = df.with_columns(pl.col("Dur Cd").cast(str)).join(tceq_duration_codes.select(pl.col("Dur Cd", "Sample Duration")), on = "Dur Cd", how = "inner")
+    
+    df = df.with_columns(pl.col("Meth Cd").cast(str)).join(EPA_methods_codes, on = "Meth Cd", how = "inner")
     # Create new column that merges parameter name with units for pivoting
     df = (
         df.with_columns(
@@ -627,12 +634,12 @@ def read_tceq_to_pl_dataframe(
 
     # Pivot rows to column format
     df_clean = df.select(
-        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID", "Sample Duration")
+        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID", "Sample Duration", "Analysis Method")
     )
-
+    print(df_clean.unique().sort("Datetime", "Column_Name"))
     # Pivot data to long format
     df_clean_piv = df_clean.pivot(
-        index=["Datetime", "Site Name", "Site ID", "Sample Duration"], values="Value", on="Column_Name"
+        index=["Datetime", "Site Name", "Site ID", "Sample Duration", "Analysis Method"], values="Value", on="Column_Name"
     )
 
     # Saving functions
