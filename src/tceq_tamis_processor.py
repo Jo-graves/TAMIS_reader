@@ -466,12 +466,14 @@ def get_clean_reference_info() -> tuple:
     TCEQ_parameter_codes_fpath = rf"tceq_parameters.csv"
     TCEQ_unit_codes_fpath = rf"tceq_units.csv"
     TCEQ_site_info_codes_fpath = rf"tceq_site_locations.csv"
+    TCEQ_duration_codes_fpath = rf"sample_durations.csv"
 
     tceq_param_codes = pull_ref_info("ref_files", TCEQ_parameter_codes_fpath)
     tceq_unit_codes = pull_ref_info("ref_files", TCEQ_unit_codes_fpath)
     tceq_site_info_codes = pull_ref_info("ref_files", TCEQ_site_info_codes_fpath)
+    tceq_duration_codes = pull_ref_info("ref_files", TCEQ_duration_codes_fpath)
 
-    return tceq_param_codes, tceq_unit_codes, tceq_site_info_codes
+    return tceq_param_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes
 
 
 def read_tceq_to_pl_dataframe(
@@ -602,20 +604,21 @@ def read_tceq_to_pl_dataframe(
     )
 
     # Get parameter codes
-    tceq_parameter_codes, tceq_unit_codes, tceq_site_info_codes = (
+    tceq_parameter_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes = (
         get_clean_reference_info()
     )
 
     # Add parameter, unit, and location info to dataframe
-    df_w_params = df.join(tceq_parameter_codes, on="Parameter Cd", how="inner")
-    df_w_params_and_units = df_w_params.join(tceq_unit_codes, on="Unit Cd", how="inner")
-    df_w_params_and_units_and_location = df_w_params_and_units.join(
+    df = df.join(tceq_parameter_codes, on="Parameter Cd", how="inner")
+    df = df.join(tceq_unit_codes, on="Unit Cd", how="inner")
+    df = df.join(
         tceq_site_info_codes, on="Site ID", how="inner"
     )
+    df = df.with_columns(pl.col("Dur Cd").cast(str)).join(tceq_duration_codes, on = "Dur Cd", how = "inner")
 
     # Create new column that merges parameter name with units for pivoting
-    df_w_params_and_units_and_location = (
-        df_w_params_and_units_and_location.with_columns(
+    df = (
+        df.with_columns(
             (
                 "TCEQ " + pl.col("Parameter Name") + " (" + pl.col("Unit Abbr") + ")"
             ).alias("Column_Name")
@@ -623,13 +626,13 @@ def read_tceq_to_pl_dataframe(
     )
 
     # Pivot rows to column format
-    df_clean = df_w_params_and_units_and_location.select(
-        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID")
+    df_clean = df.select(
+        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID", "Sample Duration")
     )
 
     # Pivot data to long format
     df_clean_piv = df_clean.pivot(
-        index=["Datetime", "Site Name", "Site ID"], values="Value", on="Column_Name"
+        index=["Datetime", "Site Name", "Site ID", "Sample Duration"], values="Value", on="Column_Name"
     )
 
     # Saving functions
@@ -644,3 +647,5 @@ def read_tceq_to_pl_dataframe(
             print(f"Processed file saved to: {Path(filepath).with_suffix(".gzip")}")
 
     return df_clean_piv
+
+# %%

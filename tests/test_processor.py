@@ -7,6 +7,16 @@ from importlib import resources
 
 importlib.reload(pt)
 
+def print_comma():
+    """
+    Test if processor works for comma delimited data.
+
+    """
+    with resources.path("test_data", "2025_kc_autogc_w_ws_wd_comma.txt") as test_file:
+        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+
+    print(df.select(pl.col("Sample Duration")))
+
 
 def test_comma():
     """
@@ -141,5 +151,7 @@ def test_compare_tceq_formatted_and_processed_data_ethane_2025():
 
 if __name__ == "__main__":
 
-    test_compare_tceq_formatted_and_processed_data_ethane_2025()
-    test_equivalence()
+    # test_compare_tceq_formatted_and_processed_data_ethane_2025()
+    # test_equivalence()
+    print_comma()
+# %%
