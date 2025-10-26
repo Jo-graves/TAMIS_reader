@@ -469,15 +469,15 @@ def get_clean_reference_info() -> tuple:
     TCEQ_duration_codes_fpath = rf"sample_durations.csv"
     EPA_methods_code_fpath = rf"methods_all.csv"
 
-    tceq_param_codes = pull_ref_info("ref_files", TCEQ_parameter_codes_fpath)
-    tceq_unit_codes = pull_ref_info("ref_files", TCEQ_unit_codes_fpath)
-    tceq_site_info_codes = pull_ref_info("ref_files", TCEQ_site_info_codes_fpath)
-    tceq_duration_codes = pull_ref_info("ref_files", TCEQ_duration_codes_fpath)
+    tceq_param_codes = pull_ref_info("ref_files", TCEQ_parameter_codes_fpath).with_columns(pl.col("Parameter Cd").cast(str).str.zfill(5))
+    tceq_unit_codes = pull_ref_info("ref_files", TCEQ_unit_codes_fpath).with_columns(pl.col("Unit Cd").cast(str).str.zfill(5))
+    tceq_site_info_codes = pull_ref_info("ref_files", TCEQ_site_info_codes_fpath).with_columns(pl.col("Site ID").cast(str).str.zfill(5))
+    tceq_duration_codes = pull_ref_info("ref_files", TCEQ_duration_codes_fpath).with_columns(pl.col("Dur Cd").cast(str).str.zfill(5))
     
     EPA_method_codes = pull_ref_info("ref_files", EPA_methods_code_fpath, infer_schema_length = 10000)
     EPA_method_codes = EPA_method_codes.with_columns((pl.col("Collection Description") + " " + pl.col("Analysis Description")).alias("Analysis Method"))
     # Take unique values - some are duplicated because the same method is used for multiple parameters 
-    EPA_method_codes = EPA_method_codes.with_columns(pl.col("Method Code").cast(str)).rename({"Method Code": "Meth Cd"}).select(pl.col("Meth Cd", "Analysis Method")).unique()
+    EPA_method_codes = EPA_method_codes.with_columns(pl.col("Method Code", "Parameter Code").cast(str).str.zfill(5)).rename({"Method Code": "Meth Cd", "Parameter Code": "Parameter Cd"}).select(pl.col("Meth Cd", "Analysis Method", "Parameter Cd")).unique()
 
     return tceq_param_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes, EPA_method_codes
 
@@ -486,6 +486,7 @@ def read_tceq_to_pl_dataframe(
     filepath: str | Path,
     tzone_in: str = "Etc/GMT+6",
     tzone_out: str = "Etc/GMT+6",
+    include_methods: bool = False,
     save: bool = False,
     saved_file_type: str = "csv",
     **kwargs,
@@ -509,6 +510,10 @@ def read_tceq_to_pl_dataframe(
         Timezone code output data is converted to.
         Default: ETC/GMT+6 -- the timezone covering most of Texas. Stations near El-Paso will be ETC/GMT+7.
 
+    include_methods: bool
+        Whether to include the actual methods instead of the parameter occurence code (POC) in the output.
+        Default: False
+    
     save: bool
         Whether to save the data to a file or not. If true, the processed file is saved to the same path as the original .txt file
         with an updated file extension (.csv or .gzip)
@@ -609,20 +614,28 @@ def read_tceq_to_pl_dataframe(
         filepath, tzone_in=tzone_in, tzone_out=tzone_out, **kwargs
     )
 
+    df = df.with_columns(pl.col("Parameter Cd", "Meth Cd", "Site ID", "Dur Cd", "Unit Cd").cast(str).str.zfill(5))
     # Get parameter codes
     tceq_parameter_codes, tceq_unit_codes, tceq_site_info_codes, tceq_duration_codes, EPA_methods_codes = (
         get_clean_reference_info()
     )
 
     # Add parameter, unit, and location info to dataframe
-    df = df.join(tceq_parameter_codes, on="Parameter Cd", how="inner")
-    df = df.join(tceq_unit_codes, on="Unit Cd", how="inner")
+    df = df.join(tceq_parameter_codes, on="Parameter Cd", how="left")
+    df = df.join(tceq_unit_codes, on="Unit Cd", how="left")
     df = df.join(
-        tceq_site_info_codes, on="Site ID", how="inner"
+        tceq_site_info_codes, on="Site ID", how="left"
     )
-    df = df.with_columns(pl.col("Dur Cd").cast(str)).join(tceq_duration_codes.select(pl.col("Dur Cd", "Sample Duration")), on = "Dur Cd", how = "inner")
+    df = df.with_columns(pl.col("Dur Cd").cast(str)).join(tceq_duration_codes.select(pl.col("Dur Cd", "Sample Duration")), on = "Dur Cd", how = "left")
     
-    # df = df.with_columns(pl.col("Meth Cd").cast(str)).join(EPA_methods_codes, on = "Meth Cd", how = "inner")
+    cols_to_grab = ["Value", "Column_Name", "Datetime", "Site Name", "Site ID", "Sample Duration", "POC"]
+
+    # Merge methods if selected
+    if include_methods == True:
+        df = df.with_columns(pl.col("Meth Cd", "Parameter Cd").cast(str).str.zfill(5)).join(EPA_methods_codes, on = ["Meth Cd", "Parameter Cd"], how = "left")
+
+        cols_to_grab = cols_to_grab + ["Analysis Method"]
+
     # Create new column that merges parameter name with units for pivoting
     df = (
         df.with_columns(
@@ -632,14 +645,19 @@ def read_tceq_to_pl_dataframe(
         )
     )
 
-    # Pivot rows to column format
+    # Select output columns
     df_clean = df.select(
-        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID", "Sample Duration", "POC")
+        cols_to_grab
     )
-    # print(df_clean.unique().sort("Datetime", "Column_Name"))
+
+    cols_to_grab.remove("Value")
+    cols_to_grab.remove("Column_Name")
+
+    index_cols = cols_to_grab
+
     # Pivot data to long format
     df_clean_piv = df_clean.pivot(
-        index=["Datetime", "Site Name", "Site ID", "Sample Duration","POC"], values="Value", on="Column_Name"
+        index=index_cols, values="Value", on="Column_Name"
     )
 
     # Saving functions
