@@ -449,13 +449,13 @@ def read_and_extract_tceq_data_to_unformatted_df(
     return df
 
 
-def pull_ref_info(ref_dir: str | Path, ref_file: str) -> resources.path:
+def pull_ref_info(ref_dir: str | Path, ref_file: str, **kwargs) -> resources.path:
     """
     Use pathlib.resources to pull reference file for for labeling raw TAMIS data
     """
     # basically, just add the relative location of the file you want to import
     with resources.path(ref_dir, ref_file) as ref_path:
-        return pl.read_csv(ref_path)
+        return pl.read_csv(ref_path, **kwargs)
 
 
 def get_clean_reference_info() -> tuple:
@@ -466,18 +466,54 @@ def get_clean_reference_info() -> tuple:
     TCEQ_parameter_codes_fpath = rf"tceq_parameters.csv"
     TCEQ_unit_codes_fpath = rf"tceq_units.csv"
     TCEQ_site_info_codes_fpath = rf"tceq_site_locations.csv"
+    TCEQ_duration_codes_fpath = rf"sample_durations.csv"
+    EPA_methods_code_fpath = rf"methods_all.csv"
 
-    tceq_param_codes = pull_ref_info("ref_files", TCEQ_parameter_codes_fpath)
-    tceq_unit_codes = pull_ref_info("ref_files", TCEQ_unit_codes_fpath)
-    tceq_site_info_codes = pull_ref_info("ref_files", TCEQ_site_info_codes_fpath)
+    tceq_param_codes = pull_ref_info(
+        "ref_files", TCEQ_parameter_codes_fpath
+    ).with_columns(pl.col("Parameter Cd").cast(str).str.zfill(5))
+    tceq_unit_codes = pull_ref_info("ref_files", TCEQ_unit_codes_fpath).with_columns(
+        pl.col("Unit Cd").cast(str).str.zfill(5)
+    )
+    tceq_site_info_codes = pull_ref_info(
+        "ref_files", TCEQ_site_info_codes_fpath
+    ).with_columns(pl.col("Site ID").cast(str).str.zfill(5))
+    tceq_duration_codes = pull_ref_info(
+        "ref_files", TCEQ_duration_codes_fpath
+    ).with_columns(pl.col("Dur Cd").cast(str).str.zfill(5))
 
-    return tceq_param_codes, tceq_unit_codes, tceq_site_info_codes
+    EPA_method_codes = pull_ref_info(
+        "ref_files", EPA_methods_code_fpath, infer_schema_length=10000
+    )
+    EPA_method_codes = EPA_method_codes.with_columns(
+        (pl.col("Collection Description") + " " + pl.col("Analysis Description")).alias(
+            "Analysis Method"
+        )
+    )
+    # Take unique values - some are duplicated because the same method is used for multiple parameters
+    EPA_method_codes = (
+        EPA_method_codes.with_columns(
+            pl.col("Method Code", "Parameter Code").cast(str).str.zfill(5)
+        )
+        .rename({"Method Code": "Meth Cd", "Parameter Code": "Parameter Cd"})
+        .select(pl.col("Meth Cd", "Analysis Method", "Parameter Cd"))
+        .unique()
+    )
+
+    return (
+        tceq_param_codes,
+        tceq_unit_codes,
+        tceq_site_info_codes,
+        tceq_duration_codes,
+        EPA_method_codes,
+    )
 
 
 def read_tceq_to_pl_dataframe(
     filepath: str | Path,
     tzone_in: str = "Etc/GMT+6",
     tzone_out: str = "Etc/GMT+6",
+    include_methods: bool = False,
     save: bool = False,
     saved_file_type: str = "csv",
     **kwargs,
@@ -500,6 +536,10 @@ def read_tceq_to_pl_dataframe(
     tzone_out: str
         Timezone code output data is converted to.
         Default: ETC/GMT+6 -- the timezone covering most of Texas. Stations near El-Paso will be ETC/GMT+7.
+
+    include_methods: bool
+        Whether to include the actual methods instead of the parameter occurence code (POC) in the output.
+        Default: False
 
     save: bool
         Whether to save the data to a file or not. If true, the processed file is saved to the same path as the original .txt file
@@ -559,30 +599,29 @@ def read_tceq_to_pl_dataframe(
     >>> df.head(5)
 
     ┌────────────┬───────────┬─────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-    │ Datetime   ┆ Site Name ┆ Site ID ┆ TCEQ      ┆ … ┆ TCEQ 1,2, ┆ TCEQ Wind ┆ TCEQ Wind ┆ TCEQ      │
-    │ ---        ┆ ---       ┆ ---     ┆ Ethane    ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
-    │ datetime[μ ┆ str       ┆ i64     ┆ (ppbv)    ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
-    │ s,         ┆           ┆         ┆ ---       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │
-    │ Etc/GMT+6] ┆           ┆         ┆ f64       ┆   ┆ ---       ┆ ---       ┆ ---       ┆ ---       │
+    │ Datetime   ┆ Site Name ┆ Site ID ┆ Sample    ┆ … ┆ TCEQ 1,2, ┆ TCEQ Wind ┆ TCEQ Wind ┆ TCEQ      │
+    │ ---        ┆ ---       ┆ ---     ┆ Duration  ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
+    │ datetime[μ ┆ str       ┆ str     ┆ ---       ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
+    │ s,         ┆           ┆         ┆ str       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │
+    │ Etc/GMT+6] ┆           ┆         ┆           ┆   ┆ ---       ┆ ---       ┆ ---       ┆ ---       │
     │            ┆           ┆         ┆           ┆   ┆ f64       ┆ f64       ┆ f64       ┆ f64       │
     ╞════════════╪═══════════╪═════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪═══════════╡
-    │ 2025-04-07 ┆ Karnes    ┆ 1070    ┆ 55.055    ┆ … ┆ 0.0       ┆ 3.54543   ┆ 328.241   ┆ 52.3258   │
+    │ 2025-04-07 ┆ Karnes    ┆ 01070   ┆ 1 HOUR    ┆ … ┆ 0.0       ┆ 3.54543   ┆ 328.241   ┆ 52.3258   │
     │ 00:00:00   ┆ County    ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
     │ -06        ┆           ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
-    │ 2025-04-07 ┆ Karnes    ┆ 1070    ┆ 44.3327   ┆ … ┆ 0.0       ┆ 3.42917   ┆ 345.279   ┆ 49.3633   │
+    │ 2025-04-07 ┆ Karnes    ┆ 01070   ┆ 1 HOUR    ┆ … ┆ 0.0       ┆ 3.42917   ┆ 345.279   ┆ 49.3633   │
     │ 03:00:00   ┆ County    ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
     │ -06        ┆           ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
-    │ 2025-04-07 ┆ Karnes    ┆ 1070    ┆ 35.5938   ┆ … ┆ 0.0       ┆ 5.29942   ┆ 319.843   ┆ 47.1892   │
+    │ 2025-04-07 ┆ Karnes    ┆ 01070   ┆ 1 HOUR    ┆ … ┆ 0.0       ┆ 5.29942   ┆ 319.843   ┆ 47.1892   │
     │ 04:00:00   ┆ County    ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
     │ -06        ┆           ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
-    │ 2025-04-07 ┆ Karnes    ┆ 1070    ┆ 40.8661   ┆ … ┆ 0.0       ┆ 5.49455   ┆ 324.205   ┆ 45.5842   │
+    │ 2025-04-07 ┆ Karnes    ┆ 01070   ┆ 1 HOUR    ┆ … ┆ 0.0       ┆ 5.49455   ┆ 324.205   ┆ 45.5842   │
     │ 05:00:00   ┆ County    ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
     │ -06        ┆           ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
-    │ 2025-04-07 ┆ Karnes    ┆ 1070    ┆ 41.76815  ┆ … ┆ 0.0       ┆ 3.91333   ┆ 318.764   ┆ 45.3275   │
+    │ 2025-04-07 ┆ Karnes    ┆ 01070   ┆ 1 HOUR    ┆ … ┆ 0.0       ┆ 3.91333   ┆ 318.764   ┆ 45.3275   │
     │ 06:00:00   ┆ County    ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
     │ -06        ┆           ┆         ┆           ┆   ┆           ┆           ┆           ┆           │
     └────────────┴───────────┴─────────┴───────────┴───┴───────────┴───────────┴───────────┴───────────┘
-    ```
     Saving
     -------
     ```
@@ -601,36 +640,65 @@ def read_tceq_to_pl_dataframe(
         filepath, tzone_in=tzone_in, tzone_out=tzone_out, **kwargs
     )
 
-    # Get parameter codes
-    tceq_parameter_codes, tceq_unit_codes, tceq_site_info_codes = (
-        get_clean_reference_info()
+    df = df.with_columns(
+        pl.col("Parameter Cd", "Meth Cd", "Site ID", "Dur Cd", "Unit Cd")
+        .cast(str)
+        .str.zfill(5)
     )
+    # Get parameter codes
+    (
+        tceq_parameter_codes,
+        tceq_unit_codes,
+        tceq_site_info_codes,
+        tceq_duration_codes,
+        EPA_methods_codes,
+    ) = get_clean_reference_info()
 
     # Add parameter, unit, and location info to dataframe
-    df_w_params = df.join(tceq_parameter_codes, on="Parameter Cd", how="inner")
-    df_w_params_and_units = df_w_params.join(tceq_unit_codes, on="Unit Cd", how="inner")
-    df_w_params_and_units_and_location = df_w_params_and_units.join(
-        tceq_site_info_codes, on="Site ID", how="inner"
+    df = df.join(tceq_parameter_codes, on="Parameter Cd", how="left")
+    df = df.join(tceq_unit_codes, on="Unit Cd", how="left")
+    df = df.join(tceq_site_info_codes, on="Site ID", how="left")
+    df = df.with_columns(pl.col("Dur Cd").cast(str)).join(
+        tceq_duration_codes.select(pl.col("Dur Cd", "Sample Duration")),
+        on="Dur Cd",
+        how="left",
     )
 
+    cols_to_grab = [
+        "Value",
+        "Column_Name",
+        "Datetime",
+        "Site Name",
+        "Site ID",
+        "Sample Duration",
+        "POC",
+    ]
+
+    # Merge methods if selected
+    if include_methods == True:
+        df = df.with_columns(
+            pl.col("Meth Cd", "Parameter Cd").cast(str).str.zfill(5)
+        ).join(EPA_methods_codes, on=["Meth Cd", "Parameter Cd"], how="left")
+
+        cols_to_grab = cols_to_grab + ["Analysis Method"]
+
     # Create new column that merges parameter name with units for pivoting
-    df_w_params_and_units_and_location = (
-        df_w_params_and_units_and_location.with_columns(
-            (
-                "TCEQ " + pl.col("Parameter Name") + " (" + pl.col("Unit Abbr") + ")"
-            ).alias("Column_Name")
+    df = df.with_columns(
+        ("TCEQ " + pl.col("Parameter Name") + " (" + pl.col("Unit Abbr") + ")").alias(
+            "Column_Name"
         )
     )
 
-    # Pivot rows to column format
-    df_clean = df_w_params_and_units_and_location.select(
-        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID")
-    )
+    # Select output columns
+    df_clean = df.select(cols_to_grab)
+
+    cols_to_grab.remove("Value")
+    cols_to_grab.remove("Column_Name")
+
+    index_cols = cols_to_grab
 
     # Pivot data to long format
-    df_clean_piv = df_clean.pivot(
-        index=["Datetime", "Site Name", "Site ID"], values="Value", on="Column_Name"
-    )
+    df_clean_piv = df_clean.pivot(index=index_cols, values="Value", on="Column_Name")
 
     # Saving functions
     if save == True:
@@ -644,3 +712,6 @@ def read_tceq_to_pl_dataframe(
             print(f"Processed file saved to: {Path(filepath).with_suffix(".gzip")}")
 
     return df_clean_piv
+
+
+# %%

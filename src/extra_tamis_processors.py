@@ -22,6 +22,9 @@ def convert_ref_files_to_csv():
     params, tceq_keys = pull_extras_data("ref_files", "tceq_parameters.txt")
     units, tceq_units = pull_extras_data("ref_files", "tceq_units.txt")
     site_info, tceq_site_info = pull_extras_data("ref_files", "tceq_site_locations.txt")
+    sample_durations, tceq_sample_durations = pull_extras_data(
+        "ref_files", "sample_durations.txt"
+    )
 
     tceq_keys.rename(
         columns={"Parm Code": "Parameter Cd", "Name": "Parameter Name"}, inplace=True
@@ -44,9 +47,16 @@ def convert_ref_files_to_csv():
 
     tceq_site_info["Site ID"] = tceq_site_info["Site ID"].astype(int)
 
+    tceq_sample_durations.rename(
+        columns={"Code": "Dur Cd", "Name": "Sample Duration"}, inplace=True
+    )
+
     tceq_keys.to_csv(Path(params).with_suffix(".csv"), index=False)
     tceq_units.to_csv(Path(units).with_suffix(".csv"), index=False)
     tceq_site_info.to_csv(Path(site_info).with_suffix(".csv"), index=False)
+    tceq_sample_durations.to_csv(
+        Path(sample_durations).with_suffix(".csv"), index=False
+    )
 
 
 if __name__ == "__main__":
