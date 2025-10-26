@@ -16,7 +16,7 @@ def print_comma():
         df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
 
     # print(df.select(pl.col("Sample Duration")))
-    print(df.select(pl.col("Analysis Method")))
+    # print(df.select(pl.col("Analysis Method")))
     print(df)
 
 

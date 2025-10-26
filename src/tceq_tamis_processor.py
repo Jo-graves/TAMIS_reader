@@ -622,7 +622,7 @@ def read_tceq_to_pl_dataframe(
     )
     df = df.with_columns(pl.col("Dur Cd").cast(str)).join(tceq_duration_codes.select(pl.col("Dur Cd", "Sample Duration")), on = "Dur Cd", how = "inner")
     
-    df = df.with_columns(pl.col("Meth Cd").cast(str)).join(EPA_methods_codes, on = "Meth Cd", how = "inner")
+    # df = df.with_columns(pl.col("Meth Cd").cast(str)).join(EPA_methods_codes, on = "Meth Cd", how = "inner")
     # Create new column that merges parameter name with units for pivoting
     df = (
         df.with_columns(
