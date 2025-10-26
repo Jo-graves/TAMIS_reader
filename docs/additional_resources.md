@@ -11,5 +11,6 @@ Additional resources:
 
 **TCEQ**
 - [TCEQ Toxicology Sampling Methods](https://www.tceq.texas.gov/toxicology/regmemo)
+- [TCEQ Air Toxics Sampling Methods](https://www.tceq.texas.gov/toxicology/AirToxics.html) (similar to toxicology above)
 
 
