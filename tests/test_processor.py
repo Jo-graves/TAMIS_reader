@@ -20,7 +20,8 @@ def print_comma():
     # print(df.select(pl.col("Analysis Method")))
     # print(df.select(pl.col("POC").unique()))
     print(df.columns)
-    print(len(df))
+    # print(len(df))
+    print(df.head(5))
     # print(df.unique(subset = "Analysis Method"))
 
 
