@@ -17,7 +17,7 @@ def print_comma():
 
     # print(df.select(pl.col("Sample Duration")))
     # print(df.select(pl.col("Analysis Method")))
-    print(df)
+    print(df.select(pl.col("POC").unique()))
 
 
 def test_comma():
@@ -153,7 +153,7 @@ def test_compare_tceq_formatted_and_processed_data_ethane_2025():
 
 if __name__ == "__main__":
 
-    # test_compare_tceq_formatted_and_processed_data_ethane_2025()
-    # test_equivalence()
+    test_compare_tceq_formatted_and_processed_data_ethane_2025()
+    test_equivalence()
     print_comma()
 # %%

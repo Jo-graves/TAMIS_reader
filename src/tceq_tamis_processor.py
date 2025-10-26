@@ -634,12 +634,12 @@ def read_tceq_to_pl_dataframe(
 
     # Pivot rows to column format
     df_clean = df.select(
-        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID", "Sample Duration")
+        pl.col("Value", "Column_Name", "Datetime", "Site Name", "Site ID", "Sample Duration", "POC")
     )
-    print(df_clean.unique().sort("Datetime", "Column_Name"))
+    # print(df_clean.unique().sort("Datetime", "Column_Name"))
     # Pivot data to long format
     df_clean_piv = df_clean.pivot(
-        index=["Datetime", "Site Name", "Site ID", "Sample Duration",], values="Value", on="Column_Name"
+        index=["Datetime", "Site Name", "Site ID", "Sample Duration","POC"], values="Value", on="Column_Name"
     )
 
     # Saving functions
