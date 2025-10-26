@@ -128,6 +128,10 @@ Parameters
         Timezone code output data is converted to.
         Default: Etc/GMT+6
 
+    include_methods: bool
+        Whether to include the actual methods instead of the parameter occurence code (POC) in the output.
+        Default: False
+
     save: bool
         Whether to save the data to a file or not. If true, the processed file is saved to the same path as the original .txt file with an updated file extension (.csv or .gzip)
         Default: False
@@ -180,6 +184,7 @@ After installing the package, if the data is in a file with path "/path/to/tamis
 >>> df = ttp.read_tceq_to_pl_dataframe(fpath = filepath, 
                                         tzone_in = "Etc/GMT+6", 
                                         tzone_out = "Etc/GMT+6",
+                                        include_methods = False,
                                         save = False)
 >>> df.columns
 ['Datetime', 'Site Name', 'Site ID', 'TCEQ Ethane (ppbv)', 'TCEQ Ethylene (ppbv)', ...,'TCEQ Wind Direction - Resultant (deg)', 'TCEQ Outdoor Temperature (Deg F)']
