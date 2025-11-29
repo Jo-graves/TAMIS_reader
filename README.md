@@ -1,7 +1,7 @@
 # TAMIS Reader
 
 ## Purpose
-The TAMIS reader converts raw measurement report files from the [Texas Air Monitoring Information System (TAMIS)](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=home.welcome) into human-interpretable polars dataframes which can then be saved to csv and parquet (.gzip) formats. \
+The TAMIS reader converts raw measurement report files from the [Texas Air Monitoring Information System (TAMIS)](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=home.welcome) into human-interpretable polars dataframes which can be saved to csv and parquet (.gzip) formats. \
 \
 **Example**
 
