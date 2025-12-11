@@ -381,7 +381,7 @@ which is in mountain time (MT).
 **List of tz codes:** https://gist.github.com/heyalexej/8bf688fd67d7199be4a1682b3eec7568
 
 
-## read_tamis_to_pl_dataframe() 
+## read_tamis() 
     Read TAMIS raw data file and convert to a polars dataframe with human-interpretable data. Data can be saved directly to .csv or .gzip (parquet) file formats.
 
 ### Parameters
@@ -405,11 +405,17 @@ which is in mountain time (MT).
         Whether to save the data to a file or not. If true, the processed file is saved to the same path as the original .txt file with an updated file extension (.csv or .gzip)
         Default: False
 
-- **saved_file_type:**
+- **saved_file_type**: string
     
         Options: "parquet" or "csv"
         
         Save file as either csv or parquet (.gzip) file format. Parquet maintains datetime information precluding the need to do any datetime conversions after reading in the data to polars or pandas later.
+
+- **include_methods**: bool
+
+        Whether to include the actual methods instead of the parameter occurence code (POC) in the output.
+
+
 
 - ****kwargs:** str
     
@@ -451,7 +457,7 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,07:00,36.3294,,,,,,,,,,,,,,,
 If data is in file at "filepath":
 
 ```
->>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath,
+>>> df = tr.read_tamis(fpath = filepath,
                                         tzone_in = "Etc/GMT+6",
                                         tzone_out = "Etc/GMT+6",
                                         save = False)
@@ -489,7 +495,7 @@ If data is in file at "filepath":
 
 ### Saving
 ```
->>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath,
+>>> df = tr.read_tamis(fpath = filepath,
                                         tzone_in = "Etc/GMT+6",
                                         tzone_out = "Etc/GMT+6",
                                         save = True,

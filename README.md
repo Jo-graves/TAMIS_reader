@@ -1,7 +1,7 @@
 # TAMIS Reader
 
 ## Purpose
-The TAMIS reader converts raw measurement report files from the [Texas Air Monitoring Information System (TAMIS)](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=home.welcome) into human-interpretable polars dataframes which can be saved to csv and parquet (.gzip) formats. \
+TAMIS_reader converts raw measurement report files from the [Texas Air Monitoring Information System (TAMIS)](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=home.welcome) into human-interpretable polars dataframes. \
 \
 **Example**
 
@@ -33,7 +33,9 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,03:00,44.3327,,,,,,,,,,,,,,,
 │ ....       ┆ ....      ┆ ....    ┆....       ┆   ┆ ....      ┆....       ┆ ....      ┆....       │
 └────────────┴───────────┴─────────┴───────────┴───┴───────────┴───────────┴───────────┴───────────┘
 ```
-\
+
+
+## Acknowledgement
 TAMIS is maintained by the [Texas Commission on Environmental Quality (TCEQ)](https://www.tceq.texas.gov/). From the [TCEQ website](https://www.tceq.texas.gov/airquality/monops): 
 
 'The Clean Air Act provides for establishing national ambient air quality standards (NAAQS) for six commonly occurring air pollutants, or “criteria pollutants”, that can be harmful to public health and the environment. TCEQ monitors ambient air concentrations of these and other pollutants at stationary monitoring sites across the state... \[TAMIS] allows users to generate and download ambient air quality data collected at these monitoring stations.'
@@ -41,15 +43,13 @@ TAMIS is maintained by the [Texas Commission on Environmental Quality (TCEQ)](ht
 
 Many thanks to TCEQ for providing these services. 
 
-**Disclaimer** I am not, nor is any part of this code, affiliated with the Texas Commission on Environmental Quality (TCEQ) or U.S. Environmental Protection Agency (EPA). This repository and any of the code or data within it is provided expressly for educational purposes and does not reflect the opinions of the TCEQ or EPA. All post-processed data is provided as-is and does not carry an endorsement or review from either the TCEQ or EPA. 
+## Disclaimer
+I am not, nor is any part of this code, affiliated with the Texas Commission on Environmental Quality (TCEQ) or U.S. Environmental Protection Agency (EPA). This repository and any of the code or data within it is provided expressly for educational purposes and does not reflect the opinions of the TCEQ or EPA. All post-processed data is provided as-is and does not carry an endorsement or review from either the TCEQ or EPA. 
 
 
 ## Installation
-This repo is a python package so it can be cloned to a local filesystem and then installed into a virtual environment 
-(similar to using conda or pip to install packages directly from online package channels).
-After the package is installed, the main modules can be imported and used in any scripts running in the virtual environment.
 
-**Disclaimer**: as of v3.0.1, the methods for accessing the raw air quality system (AQS) codes used to convert the raw data to their human-interpretable descriptions has been updated and now requires the repo to be installed as a package. See installation instructions below. 
+
 
 ### To install the package:
 1. Clone the repository into any location on your local filesystem using `git clone clone_path_from_github`
@@ -57,7 +57,8 @@ After the package is installed, the main modules can be imported and used in any
 3. Install conda to the virtual environment if it is not installed already `conda install anaconda::pip`
 4. Run `pip install local_path/to/cloned/repo/TAMIS_TAMIS_reader`
 
-#### Example using https to clone the repo and install from the Desktop directory   
+### Example 
+ 
 From the command line:
 ```
 >>> cd /Path/to/Desktop                               # Change directory to Desktop
@@ -71,9 +72,8 @@ From the command line:
 ```
 pip needs just the filepath to the directory holding the setup.py and *.toml files to install the package. 
 
-The package can be optionally installed in development mode if you plan to edit the source code and would like the edits to appear automatically without having to update the package in your package manager (e.g., `pip update TAMIS_TAMIS_viewer`). This can be done using the -e flag when installing with pip:  \
-`pip install -e /Path/to/Desktop/TAMIS_TAMIS_reader`
 
+**Disclaimer**: Previously, this repository could be cloned and used without installing it as a package. As of v3.0.1, the methods for accessing the raw air quality system (AQS) codes included with the repository have been updated requiring the package to be installed following the instructions above.
 
 ## Data Access
 Data can be accessed at the [TAMIS data request page](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=report.main) using the "Raw Data Report (AQS)" selection from the "Select Report" prompt:
@@ -83,41 +83,43 @@ Data can be accessed at the [TAMIS data request page](https://www17.tceq.texas.g
 > 
 > <img width="822" height="249" alt="image" src="https://github.com/user-attachments/assets/2fc065bf-6fe0-4ebc-a0e0-e9e50e3ef50b" />
 
-After submitting the request form, a text (.txt) file will be available for download. This file contains the raw measurements and is reported using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). Additional information is [provided by the TCEQ](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=report.terms&rt=3381).
+\
+After submitting the request form, a text (.txt) file will be available for download. This file contains the TAMIS measurements and is reported using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). Additional information is [provided by the TCEQ](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=report.terms&rt=3381).
 
 
 ### GeoTAM Viewer
-The [geoTAM viewer](https://tceq.maps.arcgis.com/apps/webappviewer/index.html?id=ab6f85198bda483a997a6956a8486539) is a useful resource to visualize how air quality monitors operated by the TCEQ are spatially distributed and to identify which species are measured at each location:
+The [geoTAM viewer](https://tceq.maps.arcgis.com/apps/webappviewer/index.html?id=ab6f85198bda483a997a6956a8486539) is a useful resource for visualizing how TAMIS air quality monitors are spatially distributed. Measurement sites are also color-coded to indicate which species are measured at each location:
 
 <img width="1369" height="876" alt="image" src="https://github.com/user-attachments/assets/d8ec705d-0104-41dc-a22b-bab645fe5aa3" />
 
-## How are the raw reports translated to a human-readable format?
-The data returned from the raw AQS report request are stored in [long format](https://www.statology.org/long-vs-wide-data/) and are described using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). TAMIS_TAMIS_reader reads the raw text files into a polars dataframe and uses lookup tables to replace the AQS codes with their descriptors. Then, the data is pivoted to a combination of [wide and long formats](https://www.statology.org/long-vs-wide-data/). TAMIS_TAMIS_reader defaults to a format where all the measured variables are reported as individual columns while the rows represent individual timestamps for measurements at a specific location, using a specific method, and for a specific sampling duration (Figure 1). If, for example, data is requested from two different monitors, the post-processed data will include duplicate timestamps representing measurements at each location. 
+## Data formats 
+
+The data returned from the **raw AQS report request** are stored in [long format](https://www.statology.org/long-vs-wide-data/) and are described using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). TAMIS_reader processes this data and returns it in a combined long and wide format to streamline time series analysis. Measured variables (as time series) are stored in columns, and descriptive information about the site and measurement type are stored in rows. If, for example, wind speed data is requested from two different monitors, the post-processed data will include duplicate timestamps representing measurements at each location. Data can be selected from either site by filtering the output dataframe on the "Site ID" column.
 
 <img width="890" height="253" alt="image" src="https://github.com/user-attachments/assets/eddcd2d6-3545-405b-8233-091eb327a6a5" />
 
 **Figure 1.** Example TAMIS_TAMIS_reader output
 
-### Note on output data formatting and measurement methods
-TAMIS_TAMIS_reader includes the [parameter occurrence code (POC)](https://www.epa.gov/outdoor-air-quality-data/what-does-poc-number-refer) in place of the measurement method when returning the processed dataframe. The POC code is a unique identifier for individual devices measuring the same parameter at a single location. Most commonly, if a single device is being used for a specific parameter at a measurement site in the TAMIS network, the POC defaults to 01 so all the parameters can be aligned on the POC, time, site location, and sampling duration. Conversely, in the case that multiple devices are being used to measure a parameter, the processor maintains the idependence of these measurements so they can be identified as different methods. This approach requires the user to be aware of which methods are used to measure each parameter at a measurement site. However, TAMIS_TAMIS_reader can be configured to return the actual measurement methods if requested. Additional information is provided in [the docs](./docs/data_output_information.md).
+### Note on duplicate measurements 
+Some TAMIS monitoring locations collect measurements of individual variables using multiple techniques (e.g., ethane measurements from automated gas chromatography and canister methods). AQS reports include a measurement method code and a [parameter occurrence code (POC)](https://www.epa.gov/outdoor-air-quality-data/what-does-poc-number-refer) to distinguish between measurement methods. If only one method is being used to measure a parameter at a specific location, the POC for that variable defaults to 01. 
+TAMIS_reader includes the POC in place of the measurement method when returning the processed dataframe so that variables measured with disparate measurement methods (e.g., wind speed and VOC concentrations) can be aligned in time. However, the POC will still alert the user that multiple techniques are being used for a specific variable if that is the case. If desired, TAMIS_reader can be configured to return the actual measurement methods instead of the POC. Additional information is provided in [the docs](./docs/data_output_information.md).
 
 
-### Reference tables
+## Reference tables
 Several reference tables are included in the package for converting the raw air quality system (AQS) code to their descriptions. Additional information is provided in the [docs](./docs/reference_table_information.md).
-
 
 
 ## Using the package
 
 The primary function is:
-### read_tamis_to_pl_dataframe()
+### read_tamis()
 
-It is used to read raw TAMIS data files and convert them to a polars dataframe with human-interpretable data. Data is returned as a polars dataframe. Alternatively, data can also be saved directly to .csv or .gzip (parquet) file formats. 
+It is used to read raw TAMIS data files and convert them to a polars dataframe with human-interpretable data descriptions. The polars dataframe can be returned directly or saved to .csv or .gzip (parquet) file formats. 
 
 Parameters
 -----------
     filepath: str | Path
-        filepath or Path (e.g. returned from pathlib.Path()) to TAMIS 
+        filepath or Path to TAMIS 
         report to read and process
     
     tzone_in: str
@@ -181,7 +183,7 @@ After installing the package, if the data is in a file with path "/path/to/tamis
 >>> from pathlib import Path
 >>> filepath = Path('/path/to/tamis/data')
 
->>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath, 
+>>> df = tr.read_tamis(fpath = filepath, 
                                         tzone_in = "Etc/GMT+6", 
                                         tzone_out = "Etc/GMT+6",
                                         include_methods = False,
@@ -220,7 +222,7 @@ After installing the package, if the data is in a file with path "/path/to/tamis
 Saving
 -------
 ```
->>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath, 
+>>> df = tr.read_tamis(fpath = filepath, 
                                         tzone_in = "Etc/GMT+6", 
                                         tzone_out = "Etc/GMT+6",
                                         save = True, 
