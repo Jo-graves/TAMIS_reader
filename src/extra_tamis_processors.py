@@ -1,7 +1,7 @@
 # %%
 from pathlib import Path
 import pandas as pd
-import tceq_tamis_processor as tgp
+import tamis_reader as tr
 import importlib
 
 importlib.reload(tgp)
@@ -19,17 +19,17 @@ def convert_ref_files_to_csv():
     The package comes with files that have already been processed. This script is just included as a reference
     """
 
-    params, tceq_keys = pull_extras_data("ref_files", "tceq_parameters.txt")
-    units, tceq_units = pull_extras_data("ref_files", "tceq_units.txt")
-    site_info, tceq_site_info = pull_extras_data("ref_files", "tceq_site_locations.txt")
-    sample_durations, tceq_sample_durations = pull_extras_data(
+    params, tamis_keys = pull_extras_data("ref_files", "tamis_parameters.txt")
+    units, tamis_units = pull_extras_data("ref_files", "tamis_units.txt")
+    site_info, tamis_site_info = pull_extras_data("ref_files", "tamis_site_locations.txt")
+    sample_durations, tamis_sample_durations = pull_extras_data(
         "ref_files", "sample_durations.txt"
     )
 
-    tceq_keys.rename(
+    tamis_keys.rename(
         columns={"Parm Code": "Parameter Cd", "Name": "Parameter Name"}, inplace=True
     )
-    tceq_units.rename(
+    tamis_units.rename(
         columns={
             "Code": "Unit Cd",
             "Description": "Unit Description",
@@ -38,23 +38,23 @@ def convert_ref_files_to_csv():
         },
         inplace=True,
     )
-    tceq_site_info.rename(columns={"CAMS": "Site ID"}, inplace=True)
-    tceq_site_info = tceq_site_info[["Site ID", "Site Name"]]
-    tceq_site_info["Site ID"] = tceq_site_info["Site ID"].str.split(
+    tamis_site_info.rename(columns={"CAMS": "Site ID"}, inplace=True)
+    tamis_site_info = tamis_site_info[["Site ID", "Site Name"]]
+    tamis_site_info["Site ID"] = tamis_site_info["Site ID"].str.split(
         ","
     )  # Some sites have more than one site ID - this takes care of that
-    tceq_site_info = tceq_site_info.explode("Site ID")
+    tamis_site_info = tamis_site_info.explode("Site ID")
 
-    tceq_site_info["Site ID"] = tceq_site_info["Site ID"].astype(int)
+    tamis_site_info["Site ID"] = tamis_site_info["Site ID"].astype(int)
 
-    tceq_sample_durations.rename(
+    tamis_sample_durations.rename(
         columns={"Code": "Dur Cd", "Name": "Sample Duration"}, inplace=True
     )
 
-    tceq_keys.to_csv(Path(params).with_suffix(".csv"), index=False)
-    tceq_units.to_csv(Path(units).with_suffix(".csv"), index=False)
-    tceq_site_info.to_csv(Path(site_info).with_suffix(".csv"), index=False)
-    tceq_sample_durations.to_csv(
+    tamis_keys.to_csv(Path(params).with_suffix(".csv"), index=False)
+    tamis_units.to_csv(Path(units).with_suffix(".csv"), index=False)
+    tamis_site_info.to_csv(Path(site_info).with_suffix(".csv"), index=False)
+    tamis_sample_durations.to_csv(
         Path(sample_durations).with_suffix(".csv"), index=False
     )
 

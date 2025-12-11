@@ -2,7 +2,7 @@
 
 Functions
 -----------
-### **get_TCEQ_header_row_number()** 
+### **get_TAMIS_header_row_number()** 
 Finds the number of rows from the start of a TCEQ TAMIS report that
         the data column headers are located
 
@@ -33,7 +33,7 @@ Sample raw data report:
 
 If data is stored in "filepath":
 ```
->>> tr.get_TCEQ_header_row_number(filepath)
+>>> tr.get_TAMIS_header_row_number(filepath)
 12
 ```
 
@@ -269,7 +269,7 @@ Etc/GMT+6 is the timezone covering most of Texas. Stations near El-Paso will be 
 
     Use pathlib.resources to pull reference file for for labeling raw TAMIS data
 
-## read_and_extract_tceq_data_to_df()
+## read_and_extract_tamis_data_to_df()
     Reads a TCEQ TAMIS report (.txt), extracts the data, processes the timezone info, and returns a polars dataframe. Data is described by parameter and unit codes.
 
 
@@ -325,7 +325,7 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,07:00,36.3294,,,,,,,,,,,,,,,
 ```
 If data is in file at "filepath":
 ```
->>> df = tr.read_and_extract_tceq_data_to_df(fpath = filepath,
+>>> df = tr.read_and_extract_tamis_data_to_df(fpath = filepath,
                                                 tzone_in = "Etc/GMT+6",
                                                 tzone_out = "Etc/GMT+6")
 >>> df.columns
@@ -381,7 +381,7 @@ which is in mountain time (MT).
 **List of tz codes:** https://gist.github.com/heyalexej/8bf688fd67d7199be4a1682b3eec7568
 
 
-## read_tceq_to_pl_dataframe() 
+## read_tamis_to_pl_dataframe() 
     Read TAMIS raw data file and convert to a polars dataframe with human-interpretable data. Data can be saved directly to .csv or .gzip (parquet) file formats.
 
 ### Parameters
@@ -451,7 +451,7 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,07:00,36.3294,,,,,,,,,,,,,,,
 If data is in file at "filepath":
 
 ```
->>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
+>>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath,
                                         tzone_in = "Etc/GMT+6",
                                         tzone_out = "Etc/GMT+6",
                                         save = False)
@@ -489,7 +489,7 @@ If data is in file at "filepath":
 
 ### Saving
 ```
->>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
+>>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath,
                                         tzone_in = "Etc/GMT+6",
                                         tzone_out = "Etc/GMT+6",
                                         save = True,

@@ -71,14 +71,14 @@ def test_equivalence():
     ptesting.assert_frame_equal(df2, df3)
 
 
-def proc_tceq_formatted_ethane_2025():
+def proc_tamis_formatted_ethane_2025():
     """
     Process data formatted by TCEQ (ethane) for comparing with data processed with TCEQ processor package
 
     """
 
     with resources.path(
-        "test_data", "202503_kc_autogc_formatted_tceq_ethane.txt"
+        "test_data", "202503_kc_autogc_formatted_tamis_ethane.txt"
     ) as test_file:
         df = pl.read_csv(test_file).select(pl.exclude("Rec"))
 
@@ -118,7 +118,7 @@ def proc_tceq_formatted_ethane_2025():
     return df
 
 
-def test_compare_tceq_formatted_and_processed_data_ethane_2025():
+def test_compare_tamis_formatted_and_processed_data_ethane_2025():
     """
     Compare the tceq formatted data and data processed from tamis_processor package
     """
@@ -129,7 +129,7 @@ def test_compare_tceq_formatted_and_processed_data_ethane_2025():
     df = df.select(pl.col("Datetime", "TCEQ Ethane (ppbv)"))
     df = df.with_columns(pl.col("TCEQ Ethane (ppbv)").round(2))
 
-    df2 = proc_tceq_formatted_ethane_2025()
+    df2 = proc_tamis_formatted_ethane_2025()
 
     df = (
         df.filter(
@@ -158,7 +158,7 @@ def test_compare_tceq_formatted_and_processed_data_ethane_2025():
 
 if __name__ == "__main__":
 
-    # test_compare_tceq_formatted_and_processed_data_ethane_2025()
+    # test_compare_tamis_formatted_and_processed_data_ethane_2025()
     # test_equivalence()
     print_comma()
 

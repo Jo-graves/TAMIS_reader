@@ -55,7 +55,7 @@ After the package is installed, the main modules can be imported and used in any
 1. Clone the repository into any location on your local filesystem using `git clone clone_path_from_github`
 2. Activate a virtual environment (e.g., `conda activate my_env_name`)
 3. Install conda to the virtual environment if it is not installed already `conda install anaconda::pip`
-4. Run `pip install local_path/to/cloned/repo/TCEQ_TAMIS_reader`
+4. Run `pip install local_path/to/cloned/repo/TAMIS_TAMIS_reader`
 
 #### Example using https to clone the repo and install from the Desktop directory   
 From the command line:
@@ -67,12 +67,12 @@ From the command line:
                                                       # conda environment
 
 >>> git clone https://github.com/this_repo            # Clone repo to cwd (Desktop)
->>> pip install /Path/to/Desktop/TCEQ_TAMIS_reader   # Install package to virtual environment
+>>> pip install /Path/to/Desktop/TAMIS_TAMIS_reader   # Install package to virtual environment
 ```
 pip needs just the filepath to the directory holding the setup.py and *.toml files to install the package. 
 
-The package can be optionally installed in development mode if you plan to edit the source code and would like the edits to appear automatically without having to update the package in your package manager (e.g., `pip update TCEQ_TAMIS_viewer`). This can be done using the -e flag when installing with pip:  \
-`pip install -e /Path/to/Desktop/TCEQ_TAMIS_reader`
+The package can be optionally installed in development mode if you plan to edit the source code and would like the edits to appear automatically without having to update the package in your package manager (e.g., `pip update TAMIS_TAMIS_viewer`). This can be done using the -e flag when installing with pip:  \
+`pip install -e /Path/to/Desktop/TAMIS_TAMIS_reader`
 
 
 ## Data Access
@@ -92,14 +92,14 @@ The [geoTAM viewer](https://tceq.maps.arcgis.com/apps/webappviewer/index.html?id
 <img width="1369" height="876" alt="image" src="https://github.com/user-attachments/assets/d8ec705d-0104-41dc-a22b-bab645fe5aa3" />
 
 ## How are the raw reports translated to a human-readable format?
-The data returned from the raw AQS report request are stored in [long format](https://www.statology.org/long-vs-wide-data/) and are described using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). TCEQ_TAMIS_reader reads the raw text files into a polars dataframe and uses lookup tables to replace the AQS codes with their descriptors. Then, the data is pivoted to a combination of [wide and long formats](https://www.statology.org/long-vs-wide-data/). TCEQ_TAMIS_reader defaults to a format where all the measured variables are reported as individual columns while the rows represent individual timestamps for measurements at a specific location, using a specific method, and for a specific sampling duration (Figure 1). If, for example, data is requested from two different monitors, the post-processed data will include duplicate timestamps representing measurements at each location. 
+The data returned from the raw AQS report request are stored in [long format](https://www.statology.org/long-vs-wide-data/) and are described using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). TAMIS_TAMIS_reader reads the raw text files into a polars dataframe and uses lookup tables to replace the AQS codes with their descriptors. Then, the data is pivoted to a combination of [wide and long formats](https://www.statology.org/long-vs-wide-data/). TAMIS_TAMIS_reader defaults to a format where all the measured variables are reported as individual columns while the rows represent individual timestamps for measurements at a specific location, using a specific method, and for a specific sampling duration (Figure 1). If, for example, data is requested from two different monitors, the post-processed data will include duplicate timestamps representing measurements at each location. 
 
 <img width="890" height="253" alt="image" src="https://github.com/user-attachments/assets/eddcd2d6-3545-405b-8233-091eb327a6a5" />
 
-**Figure 1.** Example TCEQ_TAMIS_reader output
+**Figure 1.** Example TAMIS_TAMIS_reader output
 
 ### Note on output data formatting and measurement methods
-TCEQ_TAMIS_reader includes the [parameter occurrence code (POC)](https://www.epa.gov/outdoor-air-quality-data/what-does-poc-number-refer) in place of the measurement method when returning the processed dataframe. The POC code is a unique identifier for individual devices measuring the same parameter at a single location. Most commonly, if a single device is being used for a specific parameter at a measurement site in the TAMIS network, the POC defaults to 01 so all the parameters can be aligned on the POC, time, site location, and sampling duration. Conversely, in the case that multiple devices are being used to measure a parameter, the processor maintains the idependence of these measurements so they can be identified as different methods. This approach requires the user to be aware of which methods are used to measure each parameter at a measurement site. However, TCEQ_TAMIS_reader can be configured to return the actual measurement methods if requested. Additional information is provided in [the docs](./docs/data_output_information.md).
+TAMIS_TAMIS_reader includes the [parameter occurrence code (POC)](https://www.epa.gov/outdoor-air-quality-data/what-does-poc-number-refer) in place of the measurement method when returning the processed dataframe. The POC code is a unique identifier for individual devices measuring the same parameter at a single location. Most commonly, if a single device is being used for a specific parameter at a measurement site in the TAMIS network, the POC defaults to 01 so all the parameters can be aligned on the POC, time, site location, and sampling duration. Conversely, in the case that multiple devices are being used to measure a parameter, the processor maintains the idependence of these measurements so they can be identified as different methods. This approach requires the user to be aware of which methods are used to measure each parameter at a measurement site. However, TAMIS_TAMIS_reader can be configured to return the actual measurement methods if requested. Additional information is provided in [the docs](./docs/data_output_information.md).
 
 
 ### Reference tables
@@ -110,7 +110,7 @@ Several reference tables are included in the package for converting the raw air 
 ## Using the package
 
 The primary function is:
-### read_tceq_to_pl_dataframe()
+### read_tamis_to_pl_dataframe()
 
 It is used to read raw TAMIS data files and convert them to a polars dataframe with human-interpretable data. Data is returned as a polars dataframe. Alternatively, data can also be saved directly to .csv or .gzip (parquet) file formats. 
 
@@ -181,7 +181,7 @@ After installing the package, if the data is in a file with path "/path/to/tamis
 >>> from pathlib import Path
 >>> filepath = Path('/path/to/tamis/data')
 
->>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath, 
+>>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath, 
                                         tzone_in = "Etc/GMT+6", 
                                         tzone_out = "Etc/GMT+6",
                                         include_methods = False,
@@ -220,7 +220,7 @@ After installing the package, if the data is in a file with path "/path/to/tamis
 Saving
 -------
 ```
->>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath, 
+>>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath, 
                                         tzone_in = "Etc/GMT+6", 
                                         tzone_out = "Etc/GMT+6",
                                         save = True, 

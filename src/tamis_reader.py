@@ -4,7 +4,7 @@ from pathlib import Path
 from importlib import resources
 
 
-def get_TCEQ_header_row_number(filepath: str | Path) -> int:
+def get_TAMIS_header_row_number(filepath: str | Path) -> int:
     """
     Finds the number of rows from the start of a TCEQ TAMIS report that
     the data column headers are located
@@ -41,7 +41,7 @@ def get_TCEQ_header_row_number(filepath: str | Path) -> int:
     If data is stored in "filepath":
     ```
     >>> import tamis_reader as tr
-    >>> tr.get_TCEQ_header_row_number(filepath)
+    >>> tr.get_TAMIS_header_row_number(filepath)
     12
     ```
     """
@@ -320,7 +320,7 @@ def pl_drop_col_if_all_null(df: pl.DataFrame) -> pl.DataFrame:
     return df
 
 
-def read_and_extract_tceq_data_to_unformatted_df(
+def read_and_extract_tamis_data_to_unformatted_df(
     filepath: str | Path,
     tzone_in: str = "Etc/GMT+6",
     tzone_out: str = "Etc/GMT+6",
@@ -380,7 +380,7 @@ def read_and_extract_tceq_data_to_unformatted_df(
     ```
     If data is in file at "filepath":
     ```
-    >>> df = tr.read_and_extract_tceq_data_to_df(fpath = filepath,
+    >>> df = tr.read_and_extract_tamis_data_to_df(fpath = filepath,
                                                     tzone_in = "Etc/GMT+6",
                                                     tzone_out = "Etc/GMT+6")
     >>> df.columns
@@ -437,9 +437,9 @@ def read_and_extract_tceq_data_to_unformatted_df(
     """
 
     # Read in table
-    TCEQ_HEADER = get_TCEQ_header_row_number(filepath)
+    TAMIS_HEADER = get_TAMIS_header_row_number(filepath)
     DELIM = get_delimiter(filepath)
-    df = pl.read_csv(filepath, has_header=True, separator=DELIM, skip_rows=TCEQ_HEADER)
+    df = pl.read_csv(filepath, has_header=True, separator=DELIM, skip_rows=TAMIS_HEADER)
 
     # drop columns if all values are null
     df = pl_drop_col_if_all_null(df)
@@ -466,23 +466,23 @@ def get_clean_reference_info() -> tuple:
     Pulls in TAMIS parameter, unit, and site codes for labeling raw TAMIS data"""
 
     # Grab TCEQ param, units, and site_info filepaths relative to this script, then read in
-    TCEQ_parameter_codes_fpath = rf"tceq_parameters.csv"
-    TCEQ_unit_codes_fpath = rf"tceq_units.csv"
-    TCEQ_site_info_codes_fpath = rf"tceq_site_locations.csv"
-    TCEQ_duration_codes_fpath = rf"sample_durations.csv"
+    TAMIS_parameter_codes_fpath = rf"tamis_parameters.csv"
+    TAMIS_unit_codes_fpath = rf"tamis_units.csv"
+    TAMIS_site_info_codes_fpath = rf"tamis_site_locations.csv"
+    TAMIS_duration_codes_fpath = rf"sample_durations.csv"
     EPA_methods_code_fpath = rf"methods_all.csv"
 
-    tceq_param_codes = pull_ref_info(
-        "ref_files", TCEQ_parameter_codes_fpath
+    tamis_param_codes = pull_ref_info(
+        "ref_files", TAMIS_parameter_codes_fpath
     ).with_columns(pl.col("Parameter Cd").cast(str).str.zfill(5))
-    tceq_unit_codes = pull_ref_info("ref_files", TCEQ_unit_codes_fpath).with_columns(
+    tamis_unit_codes = pull_ref_info("ref_files", TAMIS_unit_codes_fpath).with_columns(
         pl.col("Unit Cd").cast(str).str.zfill(5)
     )
-    tceq_site_info_codes = pull_ref_info(
-        "ref_files", TCEQ_site_info_codes_fpath
+    tamis_site_info_codes = pull_ref_info(
+        "ref_files", TAMIS_site_info_codes_fpath
     ).with_columns(pl.col("Site ID").cast(str).str.zfill(5))
-    tceq_duration_codes = pull_ref_info(
-        "ref_files", TCEQ_duration_codes_fpath
+    tamis_duration_codes = pull_ref_info(
+        "ref_files", TAMIS_duration_codes_fpath
     ).with_columns(pl.col("Dur Cd").cast(str).str.zfill(5))
 
     EPA_method_codes = pull_ref_info(
@@ -504,10 +504,10 @@ def get_clean_reference_info() -> tuple:
     )
 
     return (
-        tceq_param_codes,
-        tceq_unit_codes,
-        tceq_site_info_codes,
-        tceq_duration_codes,
+        tamis_param_codes,
+        tamis_unit_codes,
+        tamis_site_info_codes,
+        tamis_duration_codes,
         EPA_method_codes,
     )
 
@@ -591,7 +591,7 @@ def read_tamis(
     If data is in file at "filepath":
 
     ```
-    >>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
+    >>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath,
                                            tzone_in = "Etc/GMT+6",
                                            tzone_out = "Etc/GMT+6",
                                            save = False)
@@ -628,7 +628,7 @@ def read_tamis(
     Saving
     -------
     ```
-    >>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
+    >>> df = tr.read_tamis_to_pl_dataframe(fpath = filepath,
                                            tzone_in = "Etc/GMT+6",
                                            tzone_out = "Etc/GMT+6",
                                            save = True,
@@ -639,7 +639,7 @@ def read_tamis(
     """
 
     # Extract unformatted data to dataframe
-    df = read_and_extract_tceq_data_to_unformatted_df(
+    df = read_and_extract_tamis_data_to_unformatted_df(
         filepath, tzone_in=tzone_in, tzone_out=tzone_out, **kwargs
     )
 
@@ -650,19 +650,19 @@ def read_tamis(
     )
     # Get parameter codes
     (
-        tceq_parameter_codes,
-        tceq_unit_codes,
-        tceq_site_info_codes,
-        tceq_duration_codes,
+        tamis_parameter_codes,
+        tamis_unit_codes,
+        tamis_site_info_codes,
+        tamis_duration_codes,
         EPA_methods_codes,
     ) = get_clean_reference_info()
 
     # Add parameter, unit, and location info to dataframe
-    df = df.join(tceq_parameter_codes, on="Parameter Cd", how="left")
-    df = df.join(tceq_unit_codes, on="Unit Cd", how="left")
-    df = df.join(tceq_site_info_codes, on="Site ID", how="left")
+    df = df.join(tamis_parameter_codes, on="Parameter Cd", how="left")
+    df = df.join(tamis_unit_codes, on="Unit Cd", how="left")
+    df = df.join(tamis_site_info_codes, on="Site ID", how="left")
     df = df.with_columns(pl.col("Dur Cd").cast(str)).join(
-        tceq_duration_codes.select(pl.col("Dur Cd", "Sample Duration")),
+        tamis_duration_codes.select(pl.col("Dur Cd", "Sample Duration")),
         on="Dur Cd",
         how="left",
     )
