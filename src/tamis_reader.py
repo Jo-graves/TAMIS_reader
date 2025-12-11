@@ -40,7 +40,8 @@ def get_TCEQ_header_row_number(filepath: str | Path) -> int:
 
     If data is stored in "filepath":
     ```
-    >>> ttp.get_TCEQ_header_row_number(filepath)
+    >>> import tamis_reader as tr
+    >>> tr.get_TCEQ_header_row_number(filepath)
     12
     ```
     """
@@ -87,7 +88,8 @@ def get_delimiter(filepath: str | Path) -> str:
     If data is stored in "filepath":
 
     ```
-    >>> ttp.get_delimiter(filepath)
+    >>> import tamis_reader as tr
+    >>> tr.get_delimiter(filepath)
     ,
     ```
 
@@ -103,7 +105,8 @@ def get_delimiter(filepath: str | Path) -> str:
 
     If data is stored in "filepath":
     ```
-    >>> ttp.get_delimiter(filepath)
+    >>> import tamis_reader as tr
+    >>> tr.get_delimiter(filepath)
     \\t
     ```
     """
@@ -188,7 +191,7 @@ def polars_convert_date_and_time_columns_to_datetime(
     │ 20250421 ┆ 23:00 │
     └──────────┴───────┘
 
-    >>> df2 = ttp.polars_convert_date_and_time_columns_to_datetime(df = df,
+    >>> df2 = tr.polars_convert_date_and_time_columns_to_datetime(df = df,
                                                                     date_column = "Date",
                                                                     date_format: str = "%Y%m%d",
                                                                     time_column: str = "Time",
@@ -285,7 +288,7 @@ def pl_drop_col_if_all_null(df: pl.DataFrame) -> pl.DataFrame:
     │ 2025-04-21 23:00:00 ┆ 359 ┆ null ┆ null │
     └─────────────────────┴─────┴──────┴──────┘
 
-    >>> df = ttp.pl_drop_col_if_all_null(df = df)
+    >>> df = tr.pl_drop_col_if_all_null(df = df)
     >>> df
     ┌─────────────────────┬─────┐
     │ Datetime            ┆ a   │
@@ -377,7 +380,7 @@ def read_and_extract_tceq_data_to_unformatted_df(
     ```
     If data is in file at "filepath":
     ```
-    >>> df = ttp.read_and_extract_tceq_data_to_df(fpath = filepath,
+    >>> df = tr.read_and_extract_tceq_data_to_df(fpath = filepath,
                                                     tzone_in = "Etc/GMT+6",
                                                     tzone_out = "Etc/GMT+6")
     >>> df.columns
@@ -509,7 +512,7 @@ def get_clean_reference_info() -> tuple:
     )
 
 
-def read_tceq_to_pl_dataframe(
+def read_tamis(
     filepath: str | Path,
     tzone_in: str = "Etc/GMT+6",
     tzone_out: str = "Etc/GMT+6",
@@ -588,7 +591,7 @@ def read_tceq_to_pl_dataframe(
     If data is in file at "filepath":
 
     ```
-    >>> df = ttp.read_tceq_to_pl_dataframe(fpath = filepath,
+    >>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
                                            tzone_in = "Etc/GMT+6",
                                            tzone_out = "Etc/GMT+6",
                                            save = False)
@@ -625,7 +628,7 @@ def read_tceq_to_pl_dataframe(
     Saving
     -------
     ```
-    >>> df = ttp.read_tceq_to_pl_dataframe(fpath = filepath,
+    >>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
                                            tzone_in = "Etc/GMT+6",
                                            tzone_out = "Etc/GMT+6",
                                            save = True,

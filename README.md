@@ -177,11 +177,11 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,07:00,36.3294,,,,,,,,,,,,,,,
 After installing the package, if the data is in a file with path "/path/to/tamis/data":
 
 ```
->>> import tceq_tamis_processor as ttp
+>>> import tamis_reader as tr
 >>> from pathlib import Path
 >>> filepath = Path('/path/to/tamis/data')
 
->>> df = ttp.read_tceq_to_pl_dataframe(fpath = filepath, 
+>>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath, 
                                         tzone_in = "Etc/GMT+6", 
                                         tzone_out = "Etc/GMT+6",
                                         include_methods = False,
@@ -220,7 +220,7 @@ After installing the package, if the data is in a file with path "/path/to/tamis
 Saving
 -------
 ```
->>> df = ttp.read_tceq_to_pl_dataframe(fpath = filepath, 
+>>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath, 
                                         tzone_in = "Etc/GMT+6", 
                                         tzone_out = "Etc/GMT+6",
                                         save = True, 

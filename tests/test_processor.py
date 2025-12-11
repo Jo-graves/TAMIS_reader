@@ -1,11 +1,11 @@
 # %%
-import tceq_tamis_processor as pt
+import tamis_reader as tr
 import importlib
 import polars as pl
 import polars.testing as ptesting
 from importlib import resources
 
-importlib.reload(pt)
+importlib.reload(tr)
 
 
 def print_comma():
@@ -14,7 +14,7 @@ def print_comma():
 
     """
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_comma.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False, include_methods=False)
+        df = tr.read_tamis(test_file, save=False, include_methods=False)
 
     # print(df.select(pl.col("Sample Duration")))
     # print(df.select(pl.col("Analysis Method")))
@@ -31,7 +31,7 @@ def test_comma():
 
     """
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_comma.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
     assert not df.is_empty()
     return df
@@ -41,7 +41,7 @@ def test_pipe():
     """Test if processor works for pipe-delimited data"""
 
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_pipe.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
     assert not df.is_empty()
     return df
@@ -51,7 +51,7 @@ def test_tab():
     """Test if processor works for tab-delimited data"""
 
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_tab.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
     assert not df.is_empty()
     return df
@@ -124,7 +124,7 @@ def test_compare_tceq_formatted_and_processed_data_ethane_2025():
     """
 
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_tab.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
     df = df.select(pl.col("Datetime", "TCEQ Ethane (ppbv)"))
     df = df.with_columns(pl.col("TCEQ Ethane (ppbv)").round(2))
@@ -161,6 +161,4 @@ if __name__ == "__main__":
     # test_compare_tceq_formatted_and_processed_data_ethane_2025()
     # test_equivalence()
     print_comma()
-# %%
 
-# %%

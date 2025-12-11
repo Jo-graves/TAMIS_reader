@@ -33,7 +33,7 @@ Sample raw data report:
 
 If data is stored in "filepath":
 ```
->>> ttp.get_TCEQ_header_row_number(filepath)
+>>> tr.get_TCEQ_header_row_number(filepath)
 12
 ```
 
@@ -77,7 +77,7 @@ Fields Delimited by: ,  Action: I  Caution!  This report does not use the pipe (
 If data is stored in "filepath":
 
 ```
->>> ttp.get_delimiter(filepath)
+>>> tr.get_delimiter(filepath)
 ,
 ```
 
@@ -93,7 +93,7 @@ Fields Delimited by: Tab  Action: I  Caution!  This report does not use the pipe
 
 If data is stored in "filepath":
 ```
->>> ttp.get_delimiter(filepath)
+>>> tr.get_delimiter(filepath)
 \t
 ```
 
@@ -141,7 +141,7 @@ Drops all columns in a dataframe which have only null records.
 │ 2025-04-21 23:00:00 ┆ 359 ┆ null ┆ null │
 └─────────────────────┴─────┴──────┴──────┘
 
->>> df = ttp.pl_drop_col_if_all_null(df = df)
+>>> df = tr.pl_drop_col_if_all_null(df = df)
 >>> df
 ┌─────────────────────┬─────┐
 │ Datetime            ┆ a   │
@@ -234,7 +234,7 @@ Returns
 │ 20250421 ┆ 23:00 │
 └──────────┴───────┘
 
->>> df2 = ttp.polars_convert_date_and_time_columns_to_datetime(df = df,
+>>> df2 = tr.polars_convert_date_and_time_columns_to_datetime(df = df,
                                                                 date_column = "Date",
                                                                 date_format: str = "%Y%m%d",
                                                                 time_column: str = "Time",
@@ -325,7 +325,7 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,07:00,36.3294,,,,,,,,,,,,,,,
 ```
 If data is in file at "filepath":
 ```
->>> df = ttp.read_and_extract_tceq_data_to_df(fpath = filepath,
+>>> df = tr.read_and_extract_tceq_data_to_df(fpath = filepath,
                                                 tzone_in = "Etc/GMT+6",
                                                 tzone_out = "Etc/GMT+6")
 >>> df.columns
@@ -451,7 +451,7 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,07:00,36.3294,,,,,,,,,,,,,,,
 If data is in file at "filepath":
 
 ```
->>> df = ttp.read_tceq_to_pl_dataframe(fpath = filepath,
+>>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
                                         tzone_in = "Etc/GMT+6",
                                         tzone_out = "Etc/GMT+6",
                                         save = False)
@@ -489,7 +489,7 @@ If data is in file at "filepath":
 
 ### Saving
 ```
->>> df = ttp.read_tceq_to_pl_dataframe(fpath = filepath,
+>>> df = tr.read_tceq_to_pl_dataframe(fpath = filepath,
                                         tzone_in = "Etc/GMT+6",
                                         tzone_out = "Etc/GMT+6",
                                         save = True,
