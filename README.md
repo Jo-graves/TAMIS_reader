@@ -195,7 +195,7 @@ After installing the package, if the data is in a file with path "/path/to/tamis
 >>> df.head(5)
 
 ┌────────────┬───────────┬─────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-│ Datetime   ┆ Site Name ┆ Site ID ┆ Sample    ┆ … ┆ TAMIS 1,2, ┆ TAMIS Wind ┆ TAMIS Wind ┆ TAMIS      │
+│ Datetime   ┆ Site Name ┆ Site ID ┆ Sample    ┆ … ┆ TAMIS 1,2,┆ TAMIS Wind┆ TAMIS Wind┆ TAMIS     │
 │ ---        ┆ ---       ┆ ---     ┆ Duration  ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
 │ datetime[μ ┆ str       ┆ str     ┆ ---       ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
 │ s,         ┆           ┆         ┆ str       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │
