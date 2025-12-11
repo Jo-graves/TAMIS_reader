@@ -1,4 +1,4 @@
-# TAMIS Processor
+# TAMIS Reader
 
 Functions
 -----------
