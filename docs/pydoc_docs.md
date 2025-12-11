@@ -1,9 +1,9 @@
-# TCEQ TAMIS Processor
+# TAMIS Processor
 
 Functions
 -----------
 ### **get_TAMIS_header_row_number()** 
-Finds the number of rows from the start of a TCEQ TAMIS report that
+Finds the number of rows from the start of a TAMIS report that
         the data column headers are located
 
 ### Parameters
@@ -15,7 +15,7 @@ Finds the number of rows from the start of a TCEQ TAMIS report that
 ### Returns
 - **int**
 
-        The number of rows from the start of the  TCEQ TAMIS report that the data column headers are located
+        The number of rows from the start of the  TAMIS report that the data column headers are located
 
 
 ### Example
@@ -194,7 +194,7 @@ Parameters
 
 - **tzone_in:** str
     
-        Timezone code for date and times being read in. TCEQ TAMIS data is presented in LST.
+        Timezone code for date and times being read in. TAMIS data is presented in LST.
         Default: None
 
 - **tzone_out:** str
@@ -270,7 +270,7 @@ Etc/GMT+6 is the timezone covering most of Texas. Stations near El-Paso will be 
     Use pathlib.resources to pull reference file for for labeling raw TAMIS data
 
 ## read_and_extract_tamis_data_to_df()
-    Reads a TCEQ TAMIS report (.txt), extracts the data, processes the timezone info, and returns a polars dataframe. Data is described by parameter and unit codes.
+    Reads a TAMIS report (.txt), extracts the data, processes the timezone info, and returns a polars dataframe. Data is described by parameter and unit codes.
 
 
 ### Parameters
@@ -281,7 +281,7 @@ Etc/GMT+6 is the timezone covering most of Texas. Stations near El-Paso will be 
 
 - **tzone_in:** str
     
-        Timezone code for date and times being read in. TCEQ TAMIS data is presented in LST.
+        Timezone code for date and times being read in. TAMIS data is presented in LST.
         Default: Etc/GMT+6
 
 - **tzone_out:** str
@@ -392,7 +392,7 @@ which is in mountain time (MT).
 
 - **tzone_in:** str
     
-        Timezone code for date and times being read in. TCEQ TAMIS data is presented in LST.
+        Timezone code for date and times being read in. TAMIS data is presented in LST.
         Default: Etc/GMT+6
 
 - **tzone_out:** str
@@ -462,13 +462,13 @@ If data is in file at "filepath":
                                         tzone_out = "Etc/GMT+6",
                                         save = False)
 >>> df.columns
-['Datetime', 'Site Name', 'Site ID', 'TCEQ Ethane (ppbv)', 'TCEQ Ethylene (ppbv)', ...,'TCEQ Wind Direction - Resultant (deg)', 'TCEQ Outdoor Temperature (Deg F)']
+['Datetime', 'Site Name', 'Site ID', 'TAMIS Ethane (ppbv)', 'TAMIS Ethylene (ppbv)', ...,'TAMIS Wind Direction - Resultant (deg)', 'TAMIS Outdoor Temperature (Deg F)']
 
 
 >>> df.head(5)
 
 ┌────────────┬───────────┬─────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-│ Datetime   ┆ Site Name ┆ Site ID ┆ TCEQ      ┆ … ┆ TCEQ 1,2, ┆ TCEQ Wind ┆ TCEQ Wind ┆ TCEQ      │
+│ Datetime   ┆ Site Name ┆ Site ID ┆ TAMIS      ┆ … ┆ TAMIS 1,2, ┆ TAMIS Wind ┆ TAMIS Wind ┆ TAMIS      │
 │ ---        ┆ ---       ┆ ---     ┆ Ethane    ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
 │ datetime[μ ┆ str       ┆ i64     ┆ (ppbv)    ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
 │ s,         ┆           ┆         ┆ ---       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │

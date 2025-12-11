@@ -17,7 +17,7 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,03:00,44.3327,,,,,,,,,,,,,,,
 
 ```
 ┌────────────┬───────────┬─────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-│ Datetime   ┆ Site Name ┆ Site ID ┆ TCEQ      ┆ … ┆ TCEQ 1,2, ┆ TCEQ Wind ┆ TCEQ Wind ┆ TCEQ      │
+│ Datetime   ┆ Site Name ┆ Site ID ┆ TAMIS      ┆ … ┆ TAMIS 1,2, ┆ TAMIS Wind ┆ TAMIS Wind ┆ TAMIS      │
 │ ---        ┆ ---       ┆ ---     ┆ Ethane    ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
 │ datetime[μ ┆ str       ┆ i64     ┆ (ppbv)    ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
 │ s,         ┆           ┆         ┆ ---       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │
@@ -123,7 +123,7 @@ Parameters
         report to read and process
     
     tzone_in: str
-        Timezone code for date and times being read in. TCEQ TAMIS data is presented in LST. 
+        Timezone code for date and times being read in. TAMIS data is presented in LST. 
         Default: Etc/GMT+6
 
     tzone_out: str
@@ -189,13 +189,13 @@ After installing the package, if the data is in a file with path "/path/to/tamis
                                         include_methods = False,
                                         save = False)
 >>> df.columns
-['Datetime', 'Site Name', 'Site ID', 'TCEQ Ethane (ppbv)', 'TCEQ Ethylene (ppbv)', ...,'TCEQ Wind Direction - Resultant (deg)', 'TCEQ Outdoor Temperature (Deg F)']
+['Datetime', 'Site Name', 'Site ID', 'TAMIS Ethane (ppbv)', 'TAMIS Ethylene (ppbv)', ...,'TAMIS Wind Direction - Resultant (deg)', 'TAMIS Outdoor Temperature (Deg F)']
 
 
 >>> df.head(5)
 
 ┌────────────┬───────────┬─────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-│ Datetime   ┆ Site Name ┆ Site ID ┆ Sample    ┆ … ┆ TCEQ 1,2, ┆ TCEQ Wind ┆ TCEQ Wind ┆ TCEQ      │
+│ Datetime   ┆ Site Name ┆ Site ID ┆ Sample    ┆ … ┆ TAMIS 1,2, ┆ TAMIS Wind ┆ TAMIS Wind ┆ TAMIS      │
 │ ---        ┆ ---       ┆ ---     ┆ Duration  ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
 │ datetime[μ ┆ str       ┆ str     ┆ ---       ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
 │ s,         ┆           ┆         ┆ str       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │
