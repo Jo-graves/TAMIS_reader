@@ -2,7 +2,7 @@ JDG
 
 10/04/2025
 
-Formatted TCEQ data for comparing with data processed with TCEQ geotam processor can be found here:
+Formatted TAMIS data for comparing with data processed with TAMIS_reader can be found here:
 https://www.tceq.texas.gov/cgi-bin/compliance/monops/monthly_summary.pl?cams=1070
 
 Data can be pulled for individual months, but not for all parameters. Compared resultant wind speed and wind direction for october 2023. 
