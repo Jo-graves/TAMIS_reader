@@ -73,7 +73,7 @@ def test_equivalence():
 
 def proc_tamis_formatted_ethane_2025():
     """
-    Process data formatted by TCEQ (ethane) for comparing with data processed with TCEQ processor package
+    Process data formatted by TAMIS (ethane) for comparing with data processed with TAMIS_reader package
 
     """
 
@@ -101,7 +101,7 @@ def proc_tamis_formatted_ethane_2025():
     )
     df = df.with_columns(pl.col("value").cast(pl.Float64, strict=False))
 
-    df = df.rename({"value": "TCEQ Ethane (ppbv)"})
+    df = df.rename({"value": "TAMIS Ethane (ppbv)"})
 
     df = df.with_columns(
         pl.datetime(
@@ -113,21 +113,21 @@ def proc_tamis_formatted_ethane_2025():
         ).alias("Datetime")
     )
 
-    df = df.select(pl.col("Datetime", "TCEQ Ethane (ppbv)")).sort("Datetime")
+    df = df.select(pl.col("Datetime", "TAMIS Ethane (ppbv)")).sort("Datetime")
 
     return df
 
 
 def test_compare_tamis_formatted_and_processed_data_ethane_2025():
     """
-    Compare the tceq formatted data and data processed from tamis_processor package
+    Compare the tamis formatted data and data processed from tamis_reader package
     """
 
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_tab.txt") as test_file:
         df = tr.read_tamis(test_file, save=False)
 
-    df = df.select(pl.col("Datetime", "TCEQ Ethane (ppbv)"))
-    df = df.with_columns(pl.col("TCEQ Ethane (ppbv)").round(2))
+    df = df.select(pl.col("Datetime", "TAMIS Ethane (ppbv)"))
+    df = df.with_columns(pl.col("TAMIS Ethane (ppbv)").round(2))
 
     df2 = proc_tamis_formatted_ethane_2025()
 
@@ -162,3 +162,5 @@ if __name__ == "__main__":
     # test_equivalence()
     print_comma()
 
+
+# %%

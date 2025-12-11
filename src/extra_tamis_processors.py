@@ -4,7 +4,7 @@ import pandas as pd
 import tamis_reader as tr
 import importlib
 
-importlib.reload(tgp)
+importlib.reload(tr)
 from importlib import resources
 
 
@@ -15,7 +15,7 @@ def pull_extras_data(ref_dir, ref_file):
 
 #### Extras
 def convert_ref_files_to_csv():
-    """Processes .txt reference files from TCEQ Geotam website to csv for easier reading in main module.
+    """Processes .txt reference files from TAMIS Geotam website to csv for easier reading in main module.
     The package comes with files that have already been processed. This script is just included as a reference
     """
 

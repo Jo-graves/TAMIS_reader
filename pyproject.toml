@@ -3,7 +3,7 @@ requires = ["setuptools", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tceq_tamis_processor"
+name = "tamis_reader"
 version = "3.0.2"
 authors = [
   { name="JDG", email="157560746+Jo-graves@users.noreply.github.com" },

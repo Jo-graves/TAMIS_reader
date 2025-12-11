@@ -6,7 +6,7 @@ from importlib import resources
 
 def get_TAMIS_header_row_number(filepath: str | Path) -> int:
     """
-    Finds the number of rows from the start of a TCEQ TAMIS report that
+    Finds the number of rows from the start of a TAMIS report that
     the data column headers are located
 
     Parameters
@@ -18,7 +18,7 @@ def get_TAMIS_header_row_number(filepath: str | Path) -> int:
     Returns
     ----------
     int
-        The number of rows from the start of the TCEQ TAMIS report that
+        The number of rows from the start of the TAMIS report that
         the data column headers are located
 
 
@@ -152,7 +152,7 @@ def polars_convert_date_and_time_columns_to_datetime(
         datetime format code representing the format of the time_column data
 
     tzone_in: str
-        Timezone code for date and times being read in. TCEQ TAMIS data is presented in LST. \t
+        Timezone code for date and times being read in. TAMIS data is presented in LST. \t
         Default: None
 
     tzone_out: str
@@ -327,7 +327,7 @@ def read_and_extract_tamis_data_to_unformatted_df(
     **kwargs,
 ) -> pl.DataFrame:
     """
-    Reads a TCEQ TAMIS report (.txt), extracts the data,  processes the timezone info,
+    Reads a TAMIS report (.txt), extracts the data,  processes the timezone info,
     and returns a polars dataframe. Data is described by parameter and unit codes.
 
 
@@ -338,7 +338,7 @@ def read_and_extract_tamis_data_to_unformatted_df(
         report to read and process
 
     tzone_in: str
-        Timezone code for date and times being read in. TCEQ TAMIS data is presented in LST.
+        Timezone code for date and times being read in. TAMIS data is presented in LST.
         Default: None
 
     tzone_out: str
@@ -465,7 +465,7 @@ def get_clean_reference_info() -> tuple:
     """
     Pulls in TAMIS parameter, unit, and site codes for labeling raw TAMIS data"""
 
-    # Grab TCEQ param, units, and site_info filepaths relative to this script, then read in
+    # Grab TAMIS param, units, and site_info filepaths relative to this script, then read in
     TAMIS_parameter_codes_fpath = rf"tamis_parameters.csv"
     TAMIS_unit_codes_fpath = rf"tamis_units.csv"
     TAMIS_site_info_codes_fpath = rf"tamis_site_locations.csv"
@@ -533,7 +533,7 @@ def read_tamis(
         report to read and process
 
     tzone_in: str
-        Timezone code for date and times being read in. TCEQ TAMIS data is presented in LST.
+        Timezone code for date and times being read in. TAMIS data is presented in LST.
         Default: None
 
     tzone_out: str
@@ -596,13 +596,13 @@ def read_tamis(
                                            tzone_out = "Etc/GMT+6",
                                            save = False)
     >>> df.columns
-    ['Datetime', 'Site Name', 'Site ID', 'TCEQ Ethane (ppbv)', 'TCEQ Ethylene (ppbv)', ...,'TCEQ Wind Direction - Resultant (deg)', 'TCEQ Outdoor Temperature (Deg F)']
+    ['Datetime', 'Site Name', 'Site ID', 'TAMIS Ethane (ppbv)', 'TAMIS Ethylene (ppbv)', ...,'TAMIS Wind Direction - Resultant (deg)', 'TAMIS Outdoor Temperature (Deg F)']
 
 
     >>> df.head(5)
 
     ┌────────────┬───────────┬─────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-    │ Datetime   ┆ Site Name ┆ Site ID ┆ Sample    ┆ … ┆ TCEQ 1,2, ┆ TCEQ Wind ┆ TCEQ Wind ┆ TCEQ      │
+    │ Datetime   ┆ Site Name ┆ Site ID ┆ Sample    ┆ … ┆ TAMIS 1,2, ┆ TAMIS Wind ┆ TAMIS Wind ┆ TAMIS      │
     │ ---        ┆ ---       ┆ ---     ┆ Duration  ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
     │ datetime[μ ┆ str       ┆ str     ┆ ---       ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
     │ s,         ┆           ┆         ┆ str       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │
@@ -687,7 +687,7 @@ def read_tamis(
 
     # Create new column that merges parameter name with units for pivoting
     df = df.with_columns(
-        ("TCEQ " + pl.col("Parameter Name") + " (" + pl.col("Unit Abbr") + ")").alias(
+        ("TAMIS " + pl.col("Parameter Name") + " (" + pl.col("Unit Abbr") + ")").alias(
             "Column_Name"
         )
     )
