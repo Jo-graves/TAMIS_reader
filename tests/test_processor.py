@@ -1,11 +1,11 @@
 # %%
-import tceq_tamis_processor as pt
+import tamis_reader as tr
 import importlib
 import polars as pl
 import polars.testing as ptesting
 from importlib import resources
 
-importlib.reload(pt)
+importlib.reload(tr)
 
 
 def print_comma():
@@ -14,7 +14,7 @@ def print_comma():
 
     """
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_comma.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False, include_methods=False)
+        df = tr.read_tamis(test_file, save=False, include_methods=False)
 
     # print(df.select(pl.col("Sample Duration")))
     # print(df.select(pl.col("Analysis Method")))
@@ -31,7 +31,7 @@ def test_comma():
 
     """
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_comma.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
     assert not df.is_empty()
     return df
@@ -41,7 +41,7 @@ def test_pipe():
     """Test if processor works for pipe-delimited data"""
 
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_pipe.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
     assert not df.is_empty()
     return df
@@ -51,7 +51,7 @@ def test_tab():
     """Test if processor works for tab-delimited data"""
 
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_tab.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
     assert not df.is_empty()
     return df
@@ -71,14 +71,14 @@ def test_equivalence():
     ptesting.assert_frame_equal(df2, df3)
 
 
-def proc_tceq_formatted_ethane_2025():
+def proc_tamis_formatted_ethane_2025():
     """
-    Process data formatted by TCEQ (ethane) for comparing with data processed with TCEQ processor package
+    Process data formatted by TAMIS (ethane) for comparing with data processed with TAMIS_reader package
 
     """
 
     with resources.path(
-        "test_data", "202503_kc_autogc_formatted_tceq_ethane.txt"
+        "test_data", "202503_kc_autogc_formatted_tamis_ethane.txt"
     ) as test_file:
         df = pl.read_csv(test_file).select(pl.exclude("Rec"))
 
@@ -101,7 +101,7 @@ def proc_tceq_formatted_ethane_2025():
     )
     df = df.with_columns(pl.col("value").cast(pl.Float64, strict=False))
 
-    df = df.rename({"value": "TCEQ Ethane (ppbv)"})
+    df = df.rename({"value": "TAMIS Ethane (ppbv)"})
 
     df = df.with_columns(
         pl.datetime(
@@ -113,23 +113,23 @@ def proc_tceq_formatted_ethane_2025():
         ).alias("Datetime")
     )
 
-    df = df.select(pl.col("Datetime", "TCEQ Ethane (ppbv)")).sort("Datetime")
+    df = df.select(pl.col("Datetime", "TAMIS Ethane (ppbv)")).sort("Datetime")
 
     return df
 
 
-def test_compare_tceq_formatted_and_processed_data_ethane_2025():
+def test_compare_tamis_formatted_and_processed_data_ethane_2025():
     """
-    Compare the tceq formatted data and data processed from tamis_processor package
+    Compare the tamis formatted data and data processed from tamis_reader package
     """
 
     with resources.path("test_data", "2025_kc_autogc_w_ws_wd_tab.txt") as test_file:
-        df = pt.read_tceq_to_pl_dataframe(test_file, save=False)
+        df = tr.read_tamis(test_file, save=False)
 
-    df = df.select(pl.col("Datetime", "TCEQ Ethane (ppbv)"))
-    df = df.with_columns(pl.col("TCEQ Ethane (ppbv)").round(2))
+    df = df.select(pl.col("Datetime", "TAMIS Ethane (ppbv)"))
+    df = df.with_columns(pl.col("TAMIS Ethane (ppbv)").round(2))
 
-    df2 = proc_tceq_formatted_ethane_2025()
+    df2 = proc_tamis_formatted_ethane_2025()
 
     df = (
         df.filter(
@@ -158,9 +158,8 @@ def test_compare_tceq_formatted_and_processed_data_ethane_2025():
 
 if __name__ == "__main__":
 
-    # test_compare_tceq_formatted_and_processed_data_ethane_2025()
+    # test_compare_tamis_formatted_and_processed_data_ethane_2025()
     # test_equivalence()
     print_comma()
-# %%
 
-# %%
+
