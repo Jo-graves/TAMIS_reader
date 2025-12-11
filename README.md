@@ -17,7 +17,7 @@ RD,I,48,255,1070,43202,01,1,008,128,20250407,03:00,44.3327,,,,,,,,,,,,,,,
 
 ```
 ┌────────────┬───────────┬─────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-│ Datetime   ┆ Site Name ┆ Site ID ┆ TAMIS      ┆ … ┆ TAMIS 1,2, ┆ TAMIS Wind ┆ TAMIS Wind ┆ TAMIS      │
+│ Datetime   ┆ Site Name ┆ Site ID ┆ TAMIS     ┆ … ┆ TAMIS 1,2,┆ TAMIS Wind┆ TAMIS Wind┆ TAMIS     │
 │ ---        ┆ ---       ┆ ---     ┆ Ethane    ┆   ┆ 3-Trimeth ┆ Speed -   ┆ Direction ┆ Outdoor   │
 │ datetime[μ ┆ str       ┆ i64     ┆ (ppbv)    ┆   ┆ ylbenzene ┆ Resultant ┆ -         ┆ Temperatu │
 │ s,         ┆           ┆         ┆ ---       ┆   ┆ (p…       ┆ (m…       ┆ Resultan… ┆ re (Deg … │
