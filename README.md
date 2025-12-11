@@ -55,7 +55,7 @@ I am not, nor is any part of this code, affiliated with the Texas Commission on 
 1. Clone the repository into any location on your local filesystem using `git clone clone_path_from_github`
 2. Activate a virtual environment (e.g., `conda activate my_env_name`)
 3. Install conda to the virtual environment if it is not installed already `conda install anaconda::pip`
-4. Run `pip install local_path/to/cloned/repo/TAMIS_TAMIS_reader`
+4. Run `pip install local_path/to/cloned/repo/TAMIS_reader`
 
 ### Example 
  
@@ -68,7 +68,7 @@ From the command line:
                                                       # conda environment
 
 >>> git clone https://github.com/this_repo            # Clone repo to cwd (Desktop)
->>> pip install /Path/to/Desktop/TAMIS_TAMIS_reader   # Install package to virtual environment
+>>> pip install /Path/to/Desktop/TAMIS_reader   # Install package to virtual environment
 ```
 pip needs just the filepath to the directory holding the setup.py and *.toml files to install the package. 
 
