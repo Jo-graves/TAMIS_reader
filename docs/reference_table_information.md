@@ -10,6 +10,6 @@ for converting the code-based raw TCEQ reports into human-interpretable data str
 
 
 ### Data Access
-#### These look-up tables are accessible through the TCEQ TAMISweb website 
+#### These look-up tables are accessible through the TCEQ TAMIS website 
 The TAMIS_units and TAMIS_Params files can be found under the [References](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=report.reference) page\
 The TAMIS_site_locations file can be found under the [Site list](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=report.site_list) page
