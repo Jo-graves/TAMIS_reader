@@ -94,11 +94,11 @@ The [geoTAM viewer](https://tceq.maps.arcgis.com/apps/webappviewer/index.html?id
 
 ## Data formats 
 
-The data returned from the **raw AQS report request** are stored in [long format](https://www.statology.org/long-vs-wide-data/) and are described using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). TAMIS_reader processes this data and returns it in a combined long and wide format to streamline time series analysis. Measured variables (as time series) are stored in columns, and descriptive information about the site and measurement type are stored in rows. If, for example, wind speed data is requested from two different monitors, the post-processed data will include duplicate timestamps representing measurements at each location. Data can be selected from either site by filtering the output dataframe on the "Site ID" column.
+The data returned from the **raw AQS report request** are stored in [long format](https://www.statology.org/long-vs-wide-data/) and are described using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). TAMIS_reader processes this data and returns it in a combined long and wide format to streamline time series analysis. Measured variables (as time series) are stored in columns, and descriptive information about the site and measurement type are stored in rows (Figure 1). If, for example, wind speed data is requested from two different monitors, the post-processed data will include duplicate timestamps representing measurements at each location. Data can be selected from either site by filtering the output dataframe on the "Site ID" column.
 
 <img width="890" height="253" alt="image" src="https://github.com/user-attachments/assets/eddcd2d6-3545-405b-8233-091eb327a6a5" />
 
-**Figure 1.** Example TAMIS_TAMIS_reader output
+**Figure 1.** Example TAMIS_reader output
 
 ### Note on duplicate measurements 
 Some TAMIS monitoring locations collect measurements of individual variables using multiple techniques (e.g., ethane measurements from automated gas chromatography and canister methods). AQS reports include a measurement method code and a [parameter occurrence code (POC)](https://www.epa.gov/outdoor-air-quality-data/what-does-poc-number-refer) to distinguish between measurement methods. If only one method is being used to measure a parameter at a specific location, the POC for that variable defaults to 01. 
