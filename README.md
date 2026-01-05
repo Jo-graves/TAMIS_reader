@@ -83,6 +83,8 @@ Data can be accessed at the [TAMIS data request page](https://www17.tceq.texas.g
 > 
 > <img width="822" height="249" alt="image" src="https://github.com/user-attachments/assets/2fc065bf-6fe0-4ebc-a0e0-e9e50e3ef50b" />
 
+**Reference**: Texas Comission on Environmental Quality, https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=report.main, accessed: 01/04/2026
+
 \
 After submitting the request form, a text (.txt) file will be available for download. This file contains the TAMIS measurements and is reported using the [EPA Air Quality System (AQS) reporting format](https://aqs.epa.gov/aqsweb/documents/TransactionFormats.html). Additional information is [provided by the TCEQ](https://www17.tceq.texas.gov/tamis/index.cfm?fuseaction=report.terms&rt=3381).
 
@@ -91,6 +93,8 @@ After submitting the request form, a text (.txt) file will be available for down
 The [geoTAM viewer](https://tceq.maps.arcgis.com/apps/webappviewer/index.html?id=ab6f85198bda483a997a6956a8486539) is a useful resource for visualizing how TAMIS air quality monitors are spatially distributed. Measurement sites are also color-coded to indicate which species are measured at each location:
 
 <img width="1369" height="876" alt="image" src="https://github.com/user-attachments/assets/d8ec705d-0104-41dc-a22b-bab645fe5aa3" />
+
+**Reference**: Texas Comission on Environmental Quality, https://tceq.maps.arcgis.com/apps/webappviewer/index.html?id=ab6f85198bda483a997a6956a8486539, accessed: 01/04/2026
 
 ## Data formats 
 
