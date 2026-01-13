@@ -44,7 +44,7 @@ TAMIS is maintained by the [Texas Commission on Environmental Quality (TCEQ)](ht
 Many thanks to TCEQ for providing these services. 
 
 ## Disclaimer
-I am not, nor is any part of this code, affiliated with the Texas Commission on Environmental Quality (TCEQ) or U.S. Environmental Protection Agency (EPA). This repository and any of the code or data within it is provided as-is, expressly for educational purposes, and does not reflect the opinions of the TCEQ or EPA. All post-processed data is provided as-is and does not carry an endorsement or review from either the TCEQ or EPA. 
+I am not, nor is any part of this code, affiliated with the Texas Commission on Environmental Quality (TCEQ) or U.S. Environmental Protection Agency (EPA). This repository and any of the code or data within it is provided expressly for educational purposes and does not reflect the opinions of the TCEQ or EPA. All post-processed data is provided as-is and does not carry an endorsement or review from either the TCEQ or EPA. 
 
 
 ## Installation
