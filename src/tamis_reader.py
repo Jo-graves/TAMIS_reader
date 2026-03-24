@@ -726,13 +726,13 @@ def read_tamis(
 
     index_cols = cols_to_grab
 
-    met_data = pl_drop_col_if_all_null(df_clean.clone().filter(pl.col("Parameter Cd").cast(pl.Int64).is_in(met_param_codes["Parameter Cd"].implode())))
-    no_met_data = pl_drop_col_if_all_null(df_clean.clone().filter(~pl.col("Parameter Cd").cast(pl.Int64).is_in(met_param_codes["Parameter Cd"].implode())))
+    met_data = df_clean.clone().filter(pl.col("Parameter Cd").cast(pl.Int64).is_in(met_param_codes["Parameter Cd"].implode()))
+    no_met_data = df_clean.clone().filter(~pl.col("Parameter Cd").cast(pl.Int64).is_in(met_param_codes["Parameter Cd"].implode()))
 
     # Pivot data to long format
     df_clean_piv = df_clean.pivot(index=index_cols, values="Value", on="Column_Name")
-    df_met = met_data.pivot(index=index_cols, values="Value", on="Column_Name")
-    df_no_met = no_met_data.pivot(index=index_cols, values="Value", on="Column_Name")
+    df_met = pl_drop_col_if_all_null(met_data.pivot(index=index_cols, values="Value", on="Column_Name"))
+    df_no_met = pl_drop_col_if_all_null(no_met_data.pivot(index=index_cols, values="Value", on="Column_Name"))
     # df_no_met = 
     # print(met_param_codes)
     # df_clean_no_met = pl_drop_col_if_all_null(df_clean_piv.clone().filter(~pl.col("Parameter Cd").cast(pl.Int64).is_in(met_param_codes["Parameter Cd"].implode())))
@@ -745,7 +745,7 @@ def read_tamis(
     df_met = df_met.select(pl.exclude("POC"))
     # print(df_met)
 
-    df_clean_piv = df_no_met.join(df_met, on = ["Datetime", "Site Name", "Site ID", "Sample Duration"], how = "outer").sort("Datetime")
+    df_clean_piv = df_no_met.join(df_met, on = ["Datetime", "Site Name", "Site ID", "Sample Duration"], how = "right").sort("Datetime")
     df_clean_piv = df_clean_piv.drop([col for col in df_clean_piv.columns if "_right" in col])
 
     
