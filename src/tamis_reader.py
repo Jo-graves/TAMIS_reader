@@ -1,6 +1,4 @@
 # %%
-import os
-os.environ["POLARS_MAX_THREADS"] = "1"
 import polars as pl
 from pathlib import Path
 from importlib import resources
@@ -521,6 +519,7 @@ def read_tamis(
     include_methods: bool = False,
     save: bool = False,
     saved_file_type: str = "csv",
+    nthreads: int = None,
     **kwargs,
 ) -> pl.DataFrame:
     """
@@ -555,6 +554,9 @@ def read_tamis(
         Options: "parquet" or "csv"
         Save file as either csv or parquet (.gzip) file format. Parquet maintains datetime information precluding the need to
         do any datetime conversions after reading in the data to polars or pandas later.
+
+    nthreads: int
+        Lets the user choose how many threads to run polars with.
 
     **kwargs: str
         Additional arguments passed to tzone conversion. See polars_convert_data_and_time_columns_to_datetime().
@@ -639,6 +641,13 @@ def read_tamis(
     Processed file saved to: /path/to/filepath.gzip
     ```
     """
+
+    # If user wants to run less threads, let them.
+    if nthreads is not None:
+        import os
+        import importlib
+        os.environ["POLARS_MAX_THREADS"] = str(nthreads)
+        importlib.reload(pl)
 
     # Extract unformatted data to dataframe
     df = read_and_extract_tamis_data_to_unformatted_df(
