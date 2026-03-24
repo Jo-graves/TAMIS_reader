@@ -745,7 +745,7 @@ def read_tamis(
     df_met = df_met.select(pl.exclude("POC"))
     # print(df_met)
 
-    df_clean_piv = df_no_met.join(df_met, on = ["Datetime", "Site Name", "Site ID", "Sample Duration"], how = "right").sort("Datetime")
+    df_clean_piv = df_no_met.join(df_met, on = ["Datetime", "Site Name", "Site ID", "Sample Duration"], how = "full").sort("Datetime")
     df_clean_piv = df_clean_piv.drop([col for col in df_clean_piv.columns if "_right" in col])
 
     
