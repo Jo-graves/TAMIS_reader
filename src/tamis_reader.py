@@ -1,4 +1,6 @@
 # %%
+import os
+os.environ["POLARS_MAX_THREADS"] = "1"
 import polars as pl
 from pathlib import Path
 from importlib import resources
